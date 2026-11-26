@@ -20,17 +20,17 @@ void PlayerSystem::processInput(Registry& registry) {
         if (player->isPrimary) {
             // CROUCHING/STANDING
             if (InputManager::getInstance().isKeyPressed(GLFW_KEY_C)) {
-                _toggleCrouching(*player);
+                m_toggleCrouching(*player);
             }
             // SPRINTING/WALKING (continuous click)
             if (InputManager::getInstance().isKeyDown(GLFW_KEY_LEFT_SHIFT)) {
-                _setSprinting(*player, true);
+                m_setSprinting(*player, true);
             } else {
-                _setSprinting(*player, false);
+                m_setSprinting(*player, false);
             }
             // GOD MODE
             if (InputManager::getInstance().isKeyPressed(GLFW_KEY_G)) {
-                _toggleGodMode(*player);
+                m_toggleGodMode(*player);
             }
 
             // MOVEMENT
@@ -100,19 +100,19 @@ void PlayerSystem::fixedUpdate(Registry& registry, float fixedt) {
     }
 }
 
-void PlayerSystem::_toggleCrouching(PlayerComponent& player) {
+void PlayerSystem::m_toggleCrouching(PlayerComponent& player) {
     player.isCrouching = !player.isCrouching;
     LOG_D("Changed Player's crouching to: " << std::boolalpha << player.isCrouching);
 }
 
-void PlayerSystem::_setSprinting(PlayerComponent& player, bool isSprinting) {
+void PlayerSystem::m_setSprinting(PlayerComponent& player, bool isSprinting) {
     if (player.isSprinting != isSprinting) {
         player.isSprinting = isSprinting;
         LOG_D("Changed Player's sprinting to: " << std::boolalpha << player.isSprinting);
     }
 }
 
-void PlayerSystem::_toggleGodMode(PlayerComponent& player) {
+void PlayerSystem::m_toggleGodMode(PlayerComponent& player) {
     player.isGodMode = !player.isGodMode;
     LOG_D("Changed Player's GOD mode to: " << std::boolalpha << player.isGodMode);
 }

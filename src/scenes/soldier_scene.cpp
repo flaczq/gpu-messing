@@ -93,6 +93,7 @@ bool SoldierScene::init(Registry& registry) {
     float gridStep = 1.0f;
     auto grid = MeshGenerator::createGrid(gridSize, gridStep);
     auto gridM = std::make_unique<Mesh>(std::move(grid));
+    //gridM->setHasDiffuseColor(true);
     //gridM->setDiffuseColor(glm::vec3(1.0f, 0.0f, 0.5f));
     gridM->setDrawType(GL_LINES);
     auto gridMM = std::make_shared<Model>("grid_model", std::move(gridM));

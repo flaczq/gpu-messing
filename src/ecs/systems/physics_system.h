@@ -3,6 +3,7 @@
 #include "../../configs/math_config.hpp"
 #include "../components/identity_component.hpp"
 #include "../components/physics_component.hpp"
+#include "../components/player_component.hpp"
 #include "../components/transform_component.hpp"
 #include <vector>
 
@@ -10,6 +11,7 @@ struct PhysicsCommand {
 	IdentityComponent& identity;
 	TransformComponent& transform;
 	PhysicsComponent& physics;
+	PlayerComponent* optionalPlayer;
 };
 
 class Registry;
@@ -25,8 +27,8 @@ public:
 private:
 	std::vector<PhysicsCommand> m_physicsQueue{};
 
-	void _registerInQueue(const PhysicsCommand& command);
-	void _updateAABB(AABB& aabb, const glm::vec3& position, const glm::quat& rotation, const glm::vec3& scale);
-	glm::vec3 _findMinimumTranslationVector(const AABB& aabbA, const AABB& aabbB);
-	void _resolveCollisionWithMTV(PhysicsCommand& commandA, PhysicsCommand& commandB, const glm::vec3& mtv);
+	void m_registerInQueue(const PhysicsCommand& command);
+	void m_updateAABB(AABB& aabb, const glm::vec3& position, const glm::quat& rotation, const glm::vec3& scale);
+	glm::vec3 m_findMinimumTranslationVector(const AABB& aabbA, const AABB& aabbB);
+	void m_resolveCollisionWithMTV(PhysicsCommand& commandA, PhysicsCommand& commandB, const glm::vec3& mtv);
 };

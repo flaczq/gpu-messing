@@ -75,8 +75,8 @@ private:
 
 	RenderDebugMode m_renderDebugMode = RenderDebugMode::NONE;
 
-	void _registerInQueue(RenderQueueType queueType, const RenderCommand& command);
-	void _sortQueueByMaterial(std::vector<RenderCommand>& queue) const;
-	void _sortQueueByDistance(std::vector<RenderCommand>& queue) const;
-	void _renderSortedQueue(const std::vector<RenderCommand>& queue, const std::string& name, const glm::mat4& projection, const glm::mat4& view) const;
+	void m_registerInQueue(RenderQueueType queueType, const RenderCommand& command);
+	void m_sortQueueByMaterial(std::vector<RenderCommand>& queue) const;
+	void m_sortQueueByDistance(std::vector<RenderCommand>& queue) const;
+	void m_renderSortedQueue(const std::vector<RenderCommand>& queue, const std::string& name, const glm::mat4& projection, const glm::mat4& view) const;
 };

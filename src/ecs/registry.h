@@ -34,7 +34,7 @@ public:
 		ComponentTypeID cTypeID = ComponentID::get<T>();
 		auto cIt = it->second.components.find(cTypeID);
 		if (cIt == it->second.components.end()) {
-			LOG_W("REGISTRY::No component found for typeID: " << cTypeID);
+			//LOG("REGISTRY::No component found for typeID: " << cTypeID);
 			return nullptr;
 		}
 		return static_cast<T*>(cIt->second.get());

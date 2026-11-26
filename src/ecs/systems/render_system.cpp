@@ -164,11 +164,11 @@ void RenderSystem::update(Registry& registry, float alpha) {
             normalMatrix,
             interPosition
         };
-        _registerInQueue(queueType, command);
+        m_registerInQueue(queueType, command);
     }
 }
 
-void RenderSystem::_registerInQueue(RenderQueueType queueType, const RenderCommand& command) {
+void RenderSystem::m_registerInQueue(RenderQueueType queueType, const RenderCommand& command) {
     //       ▄████████    ▄████████ ███▄▄▄▄   ████████▄     ▄████████    ▄████████      
     //      ███    ███   ███    ███ ███▀▀▀██▄ ███   ▀███   ███    ███   ███    ███      
     //      ███    ███   ███    █▀  ███   ███ ███    ███   ███    █▀    ███    ███      
@@ -225,8 +225,8 @@ void RenderSystem::execute() {
     //    ███    ███   ███          ███    ███ ███  ▀ ███  ███    ███   ███    ███ 
     //     ▀██████▀   ▄████▀        ███    █▀   ▀██████▀▄█ ████████▀    ██████████ 
     if (!m_opaqueQueue.empty()) {
-        _sortQueueByMaterial(m_opaqueQueue);
-        _renderSortedQueue(m_opaqueQueue, "opaque pass", m_renderContext.cameraProjection, m_renderContext.cameraView);
+        m_sortQueueByMaterial(m_opaqueQueue);
+        m_renderSortedQueue(m_opaqueQueue, "opaque pass", m_renderContext.cameraProjection, m_renderContext.cameraView);
     }
 
     //       ▄████████     ███        ▄████████ ███▄▄▄▄    ▄████████  ▄█   ▄█       
@@ -240,8 +240,8 @@ void RenderSystem::execute() {
     //                                                                    ▀         
     if (!m_stencilQueue.empty()) {
         m_renderer->stencilPass();
-        _sortQueueByMaterial(m_stencilQueue);
-        _renderSortedQueue(m_stencilQueue, "stencil pass", m_renderContext.cameraProjection, m_renderContext.cameraView);
+        m_sortQueueByMaterial(m_stencilQueue);
+        m_renderSortedQueue(m_stencilQueue, "stencil pass", m_renderContext.cameraProjection, m_renderContext.cameraView);
     }
 
     //     ▄██████▄  ███    █▄      ███      ▄█        ▄█  ███▄▄▄▄      ▄████████ 
@@ -255,8 +255,8 @@ void RenderSystem::execute() {
     //                                      ▀                                     
     if (!m_outlineQueue.empty()) {
         m_renderer->outlinePass(RenderState::BEFORE);
-        _sortQueueByMaterial(m_outlineQueue);
-        _renderSortedQueue(m_outlineQueue, "outline pass", m_renderContext.cameraProjection, m_renderContext.cameraView);
+        m_sortQueueByMaterial(m_outlineQueue);
+        m_renderSortedQueue(m_outlineQueue, "outline pass", m_renderContext.cameraProjection, m_renderContext.cameraView);
         m_renderer->outlinePass(RenderState::AFTER);
     }
 
@@ -271,8 +271,8 @@ void RenderSystem::execute() {
     //                 ▀                                                                       
     if (!m_blendingQueue.empty()) {
         m_renderer->blendingPass(RenderState::BEFORE);
-        _sortQueueByDistance(m_blendingQueue);
-        _renderSortedQueue(m_blendingQueue, "blending pass", m_renderContext.cameraProjection, m_renderContext.cameraView);
+        m_sortQueueByDistance(m_blendingQueue);
+        m_renderSortedQueue(m_blendingQueue, "blending pass", m_renderContext.cameraProjection, m_renderContext.cameraView);
         m_renderer->blendingPass(RenderState::AFTER);
     }
 
@@ -288,8 +288,8 @@ void RenderSystem::execute() {
     if (!m_singlesQueue.empty()) {
         // single models: skybox, ...
         m_renderer->singlesPass(RenderState::BEFORE);
-        _sortQueueByMaterial(m_singlesQueue);
-        _renderSortedQueue(m_singlesQueue, "singles pass", m_renderContext.cameraProjection, m_renderContext.noTranslationCameraView);
+        m_sortQueueByMaterial(m_singlesQueue);
+        m_renderSortedQueue(m_singlesQueue, "singles pass", m_renderContext.cameraProjection, m_renderContext.noTranslationCameraView);
         m_renderer->singlesPass(RenderState::AFTER);
     }
 
@@ -320,8 +320,8 @@ void RenderSystem::execute() {
             0.01f,
             10.0f
         );
-        _sortQueueByMaterial(m_topLayerQueue);
-        _renderSortedQueue(m_topLayerQueue, "top layer pass", topLayerProjection, m_renderContext.cameraView);
+        m_sortQueueByMaterial(m_topLayerQueue);
+        m_renderSortedQueue(m_topLayerQueue, "top layer pass", topLayerProjection, m_renderContext.cameraView);
     }
 
     //    ███    █▄   ▄█  
@@ -335,8 +335,8 @@ void RenderSystem::execute() {
     //                    
     if (!m_uiQueue.empty()) {
         // always last (last last)
-        _sortQueueByMaterial(m_uiQueue);
-        _renderSortedQueue(m_uiQueue, "ui pass", m_renderContext.cameraProjection, m_renderContext.cameraView);
+        m_sortQueueByMaterial(m_uiQueue);
+        m_renderSortedQueue(m_uiQueue, "ui pass", m_renderContext.cameraProjection, m_renderContext.cameraView);
     }
 
     m_renderer->render(RenderState::AFTER);
@@ -350,7 +350,7 @@ void RenderSystem::execute() {
     m_uiQueue.clear();
 }
 
-void RenderSystem::_sortQueueByMaterial(std::vector<RenderCommand>& queue) const {
+void RenderSystem::m_sortQueueByMaterial(std::vector<RenderCommand>& queue) const {
     if (queue.size() < 2) {
         return;
     }
@@ -361,7 +361,7 @@ void RenderSystem::_sortQueueByMaterial(std::vector<RenderCommand>& queue) const
     });
 }
 
-void RenderSystem::_sortQueueByDistance(std::vector<RenderCommand>& queue) const {
+void RenderSystem::m_sortQueueByDistance(std::vector<RenderCommand>& queue) const {
     if (queue.size() < 2) {
         return;
     }
@@ -375,7 +375,7 @@ void RenderSystem::_sortQueueByDistance(std::vector<RenderCommand>& queue) const
 }
 
 // TODO: use UBO
-void RenderSystem::_renderSortedQueue(const std::vector<RenderCommand>& queue, const std::string& name, const glm::mat4& projection, const glm::mat4& view) const {
+void RenderSystem::m_renderSortedQueue(const std::vector<RenderCommand>& queue, const std::string& name, const glm::mat4& projection, const glm::mat4& view) const {
     if (queue.empty()) {
         //LOG_D("Empty queue for: " << name << " - nothing to render");
         return;

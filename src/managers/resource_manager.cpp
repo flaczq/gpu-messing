@@ -66,7 +66,7 @@ void ResourceManager::loadTexture(const std::string& name, const char* path, con
 		return;
 	}
 
-	unsigned int textureID = _loadTextureFromFile(path);
+	unsigned int textureID = m_loadTextureFromFile(path);
 	auto texture = std::make_shared<Texture>();
 	texture->id = textureID;
 	texture->type = typeName;
@@ -82,7 +82,7 @@ void ResourceManager::loadCubeMapTexture(const std::string& name, const std::vec
 		return;
 	}
 
-	unsigned int textureID = _loadCubeMapTextureFromFile(cubeMapPaths);
+	unsigned int textureID = m_loadCubeMapTextureFromFile(cubeMapPaths);
 	auto texture = std::make_shared<Texture>();
 	texture->id = textureID;
 	texture->type = "cubemap";
@@ -99,7 +99,7 @@ void ResourceManager::allocateTextureMemory(const std::string& name, const char*
 		return;
 	}
 
-	unsigned int textureID = _allocateTextureMemoryFromFile(path, width, height);
+	unsigned int textureID = m_allocateTextureMemoryFromFile(path, width, height);
 	auto texture = std::make_shared<Texture>();
 	texture->id = textureID;
 	texture->type = typeName;
@@ -171,12 +171,12 @@ std::shared_ptr<Texture> ResourceManager::getTexture(const std::string& modelNam
 		const aiTexture* embeddedTexture = scene->GetEmbeddedTexture(name.c_str());
 		// again check if texture is embedded or outside (.png file)
 		if (embeddedTexture) {
-			texture->id = _loadTextureFromMemory(embeddedTexture, path);
+			texture->id = m_loadTextureFromMemory(embeddedTexture, path);
 		} else {
-			texture->id = _loadTextureFromFile(path);
+			texture->id = m_loadTextureFromFile(path);
 		}
 	} else {
-		texture->id = _loadTextureFromFile(path);
+		texture->id = m_loadTextureFromFile(path);
 	}
 
 	m_textures[uniqueName] = std::move(texture);
@@ -187,10 +187,10 @@ void ResourceManager::reloadShaders() {
 	for (const auto& [name, shader] : m_shaders) {
 		shader->reload();
 	}
-	LOG_D("Hot-loaded shaders...");
+	LOG_D("Hot-loaded " << m_shaders.size() << " shaders...");
 }
 
-unsigned int ResourceManager::_loadTextureFromMemory(const aiTexture* textureMem, const std::string& path) {
+unsigned int ResourceManager::m_loadTextureFromMemory(const aiTexture* textureMem, const std::string& path) {
 	unsigned int textureID;
 	glGenTextures(1, &textureID);
 	//stbi_set_flip_vertically_on_load(true);
@@ -223,7 +223,7 @@ unsigned int ResourceManager::_loadTextureFromMemory(const aiTexture* textureMem
 	}
 
 	if (data) {
-		_uploadToGPU(data, textureID, width, height, channels, isBGR);
+		m_uploadToGPU(data, textureID, width, height, channels, isBGR);
 
 		if (isStbiData) {
 			stbi_image_free(data);
@@ -237,7 +237,7 @@ unsigned int ResourceManager::_loadTextureFromMemory(const aiTexture* textureMem
 	return textureID;
 }
 
-unsigned int ResourceManager::_loadTextureFromFile(const std::string& path) {
+unsigned int ResourceManager::m_loadTextureFromFile(const std::string& path) {
 	unsigned int textureID;
 	glGenTextures(1, &textureID);
 	//stbi_set_flip_vertically_on_load(true);
@@ -247,7 +247,7 @@ unsigned int ResourceManager::_loadTextureFromFile(const std::string& path) {
 	if (data) {
 		// always RGB/RGBA so isBGR = false
 		bool isBGR = false;
-		_uploadToGPU(data, textureID, width, height, channels, isBGR);
+		m_uploadToGPU(data, textureID, width, height, channels, isBGR);
 		stbi_image_free(data);
 	} else {
 		LOG_E("RESOURCE_MANAGER::ASSIMP_LOAD_TEXTURE_FROM_FILE_FAILED: " << path);
@@ -256,16 +256,17 @@ unsigned int ResourceManager::_loadTextureFromFile(const std::string& path) {
 	return textureID;
 }
 
-unsigned int ResourceManager::_loadCubeMapTextureFromFile(const std::vector<std::string>& cubeMapPaths) {
+unsigned int ResourceManager::m_loadCubeMapTextureFromFile(const std::vector<std::string>& cubeMapPaths) {
 	unsigned int textureID;
 	glGenTextures(1, &textureID);
 
 	int width, height, channels;
 	unsigned char* data;
+	bool isBGR = false;
 	for (unsigned int i{}; i < cubeMapPaths.size(); i++) {
 		data = stbi_load(cubeMapPaths[i].c_str(), &width, &height, &channels, 0);
 		if (data) {
-			_uploadCubeMapToGPU(data, textureID, width, height, channels, i);
+			m_uploadCubeMapToGPU(data, textureID, width, height, channels, isBGR, i);
 			stbi_image_free(data);
 		} else {
 			LOG_E("RESOURCE_MANAGER::ASSIMP_LOAD_CUBE_MAP_TEXTURE_FROM_FILE_FAILED: " << cubeMapPaths[i]);
@@ -275,57 +276,56 @@ unsigned int ResourceManager::_loadCubeMapTextureFromFile(const std::vector<std:
 	return textureID;
 }
 
-unsigned int ResourceManager::_allocateTextureMemoryFromFile(const std::string& path, int width, int height) {
+unsigned int ResourceManager::m_allocateTextureMemoryFromFile(const std::string& path, int width, int height) {
 	unsigned int textureID;
 	glGenTextures(1, &textureID);
 
 	unsigned char* data = NULL;
 	int channels = 3;
 	bool isBGR = false;
-	_uploadToGPU(data, textureID, width, height, channels, isBGR);
+	m_uploadToGPU(data, textureID, width, height, channels, isBGR);
 
 	return textureID;
 }
 
-void ResourceManager::_uploadToGPU(unsigned char* data, unsigned int& textureID, int width, int height, int channels, bool isBGR) {
-	GLenum gpuFormat = GL_RGBA;
-	GLenum dataFormat = GL_RGBA;
-
-	if (channels == 1) {
-		gpuFormat = dataFormat = GL_RED;
-	} else if (channels == 3) {
-		gpuFormat = dataFormat = (isBGR) ? GL_BGR : GL_RGB;
-	} else if (channels == 4) {
-		gpuFormat = GL_RGBA;
-		dataFormat = (isBGR) ? GL_BGR : GL_RGBA;
+TextureFormats ResourceManager::m_resolveTextureFormats(int channels, bool isBGR) {
+	switch (channels) {
+		case 1:
+			return { GL_RED, GL_RED };
+		case 3: {
+			GLenum both = (isBGR) ? GL_BGR : GL_RGB;
+			return { both, both };
+		}
+		case 4: {
+			GLenum data = (isBGR) ? GL_BGRA : GL_RGBA;
+			return { GL_RGBA, data };
+		}
+		default:
+			return { GL_RGBA, GL_RGBA };
 	}
+}
+
+void ResourceManager::m_uploadToGPU(unsigned char* data, unsigned int textureID, int width, int height, int channels, bool isBGR) {
+	TextureFormats formats = m_resolveTextureFormats(channels, isBGR);
 
 	glBindTexture(GL_TEXTURE_2D, textureID);
-	glTexImage2D(GL_TEXTURE_2D, 0, gpuFormat, width, height, 0, dataFormat, GL_UNSIGNED_BYTE, data);
+	glTexImage2D(GL_TEXTURE_2D, 0, formats.internal, width, height, 0, formats.data, GL_UNSIGNED_BYTE, data);
 	glGenerateMipmap(GL_TEXTURE_2D);
 
 	// filter params
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, gpuFormat == GL_RGBA ? GL_CLAMP_TO_EDGE : GL_REPEAT);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, gpuFormat == GL_RGBA ? GL_CLAMP_TO_EDGE : GL_REPEAT);
+	GLenum wrapMode = (formats.internal == GL_RGBA) ? GL_CLAMP_TO_EDGE : GL_REPEAT;
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, wrapMode);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrapMode);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 }
 
-void ResourceManager::_uploadCubeMapToGPU(unsigned char* data, unsigned int& textureID, int width, int height, int channels, int index) {
-	GLenum gpuFormat = GL_RGBA;
-	GLenum dataFormat = GL_RGBA;
-
-	if (channels == 1) {
-		gpuFormat = dataFormat = GL_RED;
-	} else if (channels == 3) {
-		gpuFormat = dataFormat = GL_RGB;
-	} else if (channels == 4) {
-		gpuFormat = GL_RGBA;
-		dataFormat = GL_RGBA;
-	}
+void ResourceManager::m_uploadCubeMapToGPU(unsigned char* data, unsigned int textureID, int width, int height, int channels, bool isBGR, int index) {
+	assert(index >= 0 && index <= 5);
+	TextureFormats formats = m_resolveTextureFormats(channels, isBGR);
 
 	glBindTexture(GL_TEXTURE_CUBE_MAP, textureID);
-	glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + index, 0, gpuFormat, width, height, 0, dataFormat, GL_UNSIGNED_BYTE, data);
+	glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + index, 0, formats.internal, width, height, 0, formats.data, GL_UNSIGNED_BYTE, data);
 	
 	// last texture
 	if (index == 5) {
@@ -334,7 +334,7 @@ void ResourceManager::_uploadCubeMapToGPU(unsigned char* data, unsigned int& tex
 		glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
 		glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 		glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
-		glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+		glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
 		glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 	}
 }

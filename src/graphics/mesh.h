@@ -19,7 +19,8 @@ public:
 	Mesh(std::vector<Vertex> vertices, std::vector<unsigned int> indices, std::vector<std::shared_ptr<Texture>> textures);
 	~Mesh();
 
-	void setDiffuseColor(glm::vec3 diffuseColor) { m_diffuseColor = diffuseColor; m_hasDiffuseColor = true; };
+	void setHasDiffuseColor(bool hasDiffuseColor) { m_hasDiffuseColor = hasDiffuseColor; };
+	void setDiffuseColor(glm::vec3 diffuseColor) { m_diffuseColor = diffuseColor; };
 	void setDrawType(GLenum drawType) { m_drawType = drawType; };
 	void setTextureType(GLenum textureType) { m_textureType = textureType; };
 
@@ -36,5 +37,5 @@ private:
 	GLenum m_drawType{};
 	GLenum m_textureType{};
 
-	void _setupMesh();
+	void m_setupMesh();
 };

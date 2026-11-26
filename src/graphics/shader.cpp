@@ -27,7 +27,8 @@ Shader& Shader::operator=(Shader&& other) noexcept {
 Shader::Shader(const GLchar* vertPath, const GLchar* fragPath) {
     m_vertexPath = vertPath;
     m_fragmentPath = fragPath;
-    _compile();
+
+    m_compileShaders();
 }
 
 Shader::~Shader() {
@@ -68,10 +69,10 @@ void Shader::setMat4fv(const std::string& name, const glm::mat4& value) const {
 }
 
 void Shader::reload() {
-    _compile();
+    m_compileShaders();
 }
 
-void Shader::_compile() {
+void Shader::m_compileShaders() {
     //    ┏┓•┓ ┏┓  ┓ ┏┓┏┓┳┓•┳┓┏┓
     //    ┣ ┓┃ ┣   ┃ ┃┃┣┫┃┃┓┃┃┃┓
     //    ┻ ┗┗┛┗┛  ┗┛┗┛┛┗┻┛┗┛┗┗┛

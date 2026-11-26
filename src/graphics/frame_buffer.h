@@ -19,5 +19,5 @@ private:
 	unsigned int m_FBO{};
 	unsigned int m_RBO{};
 
-	void _setupFrameBuffer(std::shared_ptr<Texture> texture);
+	void m_setupFrameBuffer(std::shared_ptr<Texture> texture);
 };

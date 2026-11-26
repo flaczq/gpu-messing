@@ -13,7 +13,7 @@ public:
 	void fixedUpdate(Registry& registry, float fixedt);
 
 private:
-	void _toggleCrouching(PlayerComponent& player);
-	void _setSprinting(PlayerComponent& player, bool isSprinting);
-	void _toggleGodMode(PlayerComponent& player);
+	void m_toggleCrouching(PlayerComponent& player);
+	void m_setSprinting(PlayerComponent& player, bool isSprinting);
+	void m_toggleGodMode(PlayerComponent& player);
 };

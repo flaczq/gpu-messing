@@ -16,8 +16,8 @@ void CameraSystem::processInput(Registry& registry) {
         auto* transform = registry.getComponent<TransformComponent>(entity);
         auto* camera = registry.getComponent<CameraComponent>(entity);
 
-        _processMouseScroll(*camera, InputManager::getInstance().getScrollOffset());
-        _processMouseMovement(*transform, *camera, InputManager::getInstance().getOffsetX(), InputManager::getInstance().getOffsetY());
+        m_processMouseScroll(*camera, InputManager::getInstance().getScrollOffset());
+        m_processMouseMovement(*transform, *camera, InputManager::getInstance().getOffsetX(), InputManager::getInstance().getOffsetY());
     }
 }
 
@@ -52,7 +52,7 @@ void CameraSystem::logPosition(Registry& registry) {
     }
 }
 
-void CameraSystem::_processMouseScroll(CameraComponent& camera, float yOffset) {
+void CameraSystem::m_processMouseScroll(CameraComponent& camera, float yOffset) {
     if (yOffset != 0.0f) {
         camera.fov -= yOffset;
         if (camera.fov < Constants::Stats::Camera::MIN_FOV) {
@@ -64,7 +64,7 @@ void CameraSystem::_processMouseScroll(CameraComponent& camera, float yOffset) {
     }
 }
 
-void CameraSystem::_processMouseMovement(TransformComponent& transform, CameraComponent& camera, float xOffset, float yOffset, bool clampPitch) {
+void CameraSystem::m_processMouseMovement(TransformComponent& transform, CameraComponent& camera, float xOffset, float yOffset, bool clampPitch) {
     // left-right
     camera.yaw += xOffset * Constants::Stats::Camera::MOUSE_SENSITIVITY;
     // up-down

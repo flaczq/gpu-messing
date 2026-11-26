@@ -61,7 +61,7 @@ Mesh::Mesh(std::vector<Vertex> vertices, std::vector<unsigned int> indices, std:
       m_drawType(GL_TRIANGLES),
       m_textureType(GL_TEXTURE_2D)
 {
-	_setupMesh();
+	m_setupMesh();
 }
 
 Mesh::~Mesh() {
@@ -109,7 +109,7 @@ void Mesh::draw(const Shader& shader) {
     glBindVertexArray(0);
 }
 
-void Mesh::_setupMesh() {
+void Mesh::m_setupMesh() {
     //       ▄████████    ▄████████     ███     ███    █▄     ▄███████▄ 
     //      ███    ███   ███    ███ ▀█████████▄ ███    ███   ███    ███ 
     //      ███    █▀    ███    █▀     ▀███▀▀██ ███    ███   ███    ███ 

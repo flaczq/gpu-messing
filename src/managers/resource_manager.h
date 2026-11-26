@@ -10,6 +10,11 @@
 #include <unordered_map>
 #include <vector>
 
+struct TextureFormats {
+	GLenum internal; // GPU
+	GLenum data;	 // CPU buffer
+};
+
 class ResourceManager {
 public:
 	// Meyer's Singleton
@@ -46,10 +51,11 @@ private:
 	std::unordered_map<std::string, std::shared_ptr<Material>> m_materials{};
 	std::unordered_map<std::string, std::shared_ptr<Texture>> m_textures{};
 
-	unsigned int _loadTextureFromMemory(const aiTexture* textureMem, const std::string& path);
-	unsigned int _loadTextureFromFile(const std::string& path);
-	unsigned int _loadCubeMapTextureFromFile(const std::vector<std::string>& cubeMapPaths);
-	unsigned int _allocateTextureMemoryFromFile(const std::string& path, int width, int height);
-	void _uploadToGPU(unsigned char* data, unsigned int& textureID, int width, int height, int channels, bool isBGR);
-	void _uploadCubeMapToGPU(unsigned char* data, unsigned int& textureID, int width, int height, int channels, int index);
+	unsigned int m_loadTextureFromMemory(const aiTexture* textureMem, const std::string& path);
+	unsigned int m_loadTextureFromFile(const std::string& path);
+	unsigned int m_loadCubeMapTextureFromFile(const std::vector<std::string>& cubeMapPaths);
+	unsigned int m_allocateTextureMemoryFromFile(const std::string& path, int width, int height);
+	TextureFormats m_resolveTextureFormats(int channels, bool isBGR);
+	void m_uploadToGPU(unsigned char* data, unsigned int textureID, int width, int height, int channels, bool isBGR);
+	void m_uploadCubeMapToGPU(unsigned char* data, unsigned int textureID, int width, int height, int channels, bool isBGR, int index);
 };

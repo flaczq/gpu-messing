@@ -184,7 +184,7 @@ void OpenGLBackEnd::run() {
         InputManager::getInstance().copyKeys();
         // events to call InputManager
         glfwPollEvents();
-        _processGlobalInput();
+        m_processGlobalInput();
         // player's movement direction
         m_playerSystem.processInput(m_registry);
         // mouse scroll and movement
@@ -237,7 +237,7 @@ void OpenGLBackEnd::run() {
         // reset input changes for mouse scroll and movement
         InputManager::getInstance().reset();
         // bonus
-        _showFps(m_window, currentTime);
+        m_showFps(m_window, currentTime);
     }
 
     //       ▄██████▄     ▄████████   ▄▄▄▄███▄▄▄▄      ▄████████ 
@@ -270,7 +270,7 @@ void OpenGLBackEnd::setViewport(int x, int y, int width, int height) {
     glViewport(x, y, width, height);
 }
 
-void OpenGLBackEnd::_processGlobalInput() {
+void OpenGLBackEnd::m_processGlobalInput() {
     // EXIT
     if (InputManager::getInstance().isKeyPressed(GLFW_KEY_ESCAPE)) {
         glfwSetWindowShouldClose(m_window, true);
@@ -308,7 +308,7 @@ void OpenGLBackEnd::_processGlobalInput() {
 #endif
 }
 
-void OpenGLBackEnd::_showFps(GLFWwindow* window, double currentTime) {
+void OpenGLBackEnd::m_showFps(GLFWwindow* window, double currentTime) {
     m_fpsNr++;
     // update every 1sec
     if (currentTime - m_fpsLastTime >= 1.0) {

@@ -43,6 +43,6 @@ private:
     double m_lastTime = 0.0f;
     double m_accumulator = 0.0f;
 
-    void _processGlobalInput();
-    void _showFps(GLFWwindow* window, double currentTime);
+    void m_processGlobalInput();
+    void m_showFps(GLFWwindow* window, double currentTime);
 };

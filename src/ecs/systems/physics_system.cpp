@@ -3,6 +3,7 @@
 #include "../../utils/math_utils.hpp"
 #include "../components/identity_component.hpp"
 #include "../components/physics_component.hpp"
+#include "../components/player_component.hpp"
 #include "../components/transform_component.hpp"
 #include "../entites/entity.hpp"
 #include "../registry.h"
@@ -23,21 +24,23 @@ void PhysicsSystem::fixedUpdate(Registry& registry, float fixedt) {
         auto* identity = registry.getComponent<IdentityComponent>(entity);
         auto* transform = registry.getComponent<TransformComponent>(entity);
         auto* physics = registry.getComponent<PhysicsComponent>(entity);
+        auto* optionalPlayer = registry.getComponent<PlayerComponent>(entity);
 
         physics->isMoving = Utils::Math::areDifferent(transform->position, transform->prevPosition);
 
-        _updateAABB(physics->AABB, transform->position, transform->rotation, transform->scale);
+        m_updateAABB(physics->AABB, transform->position, transform->rotation, transform->scale);
 
         PhysicsCommand command = {
             *identity,
             *transform,
-            *physics
+            *physics,
+            optionalPlayer // can be nullptr
         };
-        _registerInQueue(command);
+        m_registerInQueue(command);
     }
 }
 
-void PhysicsSystem::_registerInQueue(const PhysicsCommand& command) {
+void PhysicsSystem::m_registerInQueue(const PhysicsCommand& command) {
     m_physicsQueue.push_back(command);
 }
 
@@ -54,10 +57,9 @@ void PhysicsSystem::execute() {
             // static objects can only be the target
             continue;
         }
-        //if (cmd.physics.layer != PhysicsLayer::TOP) {
-        //    // ONLY TO(P)LAYER
-        //    continue;
-        //}
+        if (cmd.optionalPlayer != nullptr && cmd.optionalPlayer->isGodMode) {
+            continue;
+        }
 
         for (auto& targetCmd : m_physicsQueue) {
             if (&cmd.physics == &targetCmd.physics) {
@@ -74,12 +76,12 @@ void PhysicsSystem::execute() {
             }
 
             // i want my...
-            glm::vec3 mtv = _findMinimumTranslationVector(cmd.physics.AABB, targetCmd.physics.AABB);
+            glm::vec3 mtv = m_findMinimumTranslationVector(cmd.physics.AABB, targetCmd.physics.AABB);
             if (Utils::Math::isPositive(mtv)) {
                 cmd.physics.isColliding = true;
                 targetCmd.physics.isColliding = true;
 
-                _resolveCollisionWithMTV(cmd, targetCmd, mtv);
+                m_resolveCollisionWithMTV(cmd, targetCmd, mtv);
                 break;
             }
         }
@@ -88,7 +90,7 @@ void PhysicsSystem::execute() {
     m_physicsQueue.clear();
 }
 
-glm::vec3 PhysicsSystem::_findMinimumTranslationVector(const AABB& aabbA, const AABB& aabbB) {
+glm::vec3 PhysicsSystem::m_findMinimumTranslationVector(const AABB& aabbA, const AABB& aabbB) {
     // Separating Axis Theorem
     float overlapX = glm::min(aabbA.worldMax.x, aabbB.worldMax.x) - glm::max(aabbA.worldMin.x, aabbB.worldMin.x);
     float overlapY = glm::min(aabbA.worldMax.y, aabbB.worldMax.y) - glm::max(aabbA.worldMin.y, aabbB.worldMin.y);
@@ -126,7 +128,7 @@ glm::vec3 PhysicsSystem::_findMinimumTranslationVector(const AABB& aabbA, const 
     return minOverlap * normal;
 }
 
-void PhysicsSystem::_resolveCollisionWithMTV(PhysicsCommand& commandA, PhysicsCommand& commandB, const glm::vec3& mtv) {
+void PhysicsSystem::m_resolveCollisionWithMTV(PhysicsCommand& commandA, PhysicsCommand& commandB, const glm::vec3& mtv) {
     //LOG_D(commandA.identity.name << " <-> " << commandB.identity.name << ": " << Utils::Math::getVec3Values(mtv));
     // position adjustment
     assert(commandA.physics.isMoving);
@@ -147,7 +149,7 @@ void PhysicsSystem::_resolveCollisionWithMTV(PhysicsCommand& commandA, PhysicsCo
     //}
 }
 
-void PhysicsSystem::_updateAABB(AABB& aabb, const glm::vec3& position, const glm::quat& rotation, const glm::vec3& scale) {
+void PhysicsSystem::m_updateAABB(AABB& aabb, const glm::vec3& position, const glm::quat& rotation, const glm::vec3& scale) {
     glm::mat4 model = glm::mat4(1.0f);
     model = glm::translate(model, position);
     model *= glm::mat4_cast(rotation);

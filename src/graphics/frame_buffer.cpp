@@ -24,7 +24,7 @@ FrameBuffer& FrameBuffer::operator=(FrameBuffer&& other) noexcept {
 }
 
 FrameBuffer::FrameBuffer(std::shared_ptr<Texture> texture) {
-    _setupFrameBuffer(texture);
+    m_setupFrameBuffer(texture);
 }
 
 FrameBuffer::~FrameBuffer() {
@@ -42,7 +42,7 @@ void FrameBuffer::unbind() {
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 }
 
-void FrameBuffer::_setupFrameBuffer(std::shared_ptr<Texture> texture) {
+void FrameBuffer::m_setupFrameBuffer(std::shared_ptr<Texture> texture) {
     glGenFramebuffers(1, &m_FBO);
     // off-screen rendering
     glBindFramebuffer(GL_FRAMEBUFFER, m_FBO);
