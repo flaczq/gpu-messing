@@ -400,6 +400,7 @@ void RenderSystem::m_renderSortedQueue(const std::vector<RenderCommand>& queue, 
                 // draws per-shader (rarely)
                 currShader->setMat4fv("view", view);
                 currShader->setMat4fv("projection", projection);
+                currShader->setVec3fv("cameraPos", m_renderContext.cameraPosition);
                 currShader->setVec3fv("viewPos", cmd.position);
                 if (m_renderContext.hasDirLightMovement) {
                     currShader->setVec3fv("lightDir", m_renderContext.dirLightMovementDirection);

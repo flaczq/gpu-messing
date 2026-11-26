@@ -50,17 +50,19 @@ bool SoldierScene::init(Registry& registry) {
     auto modelShader = ResourceManager::getInstance().getShader("model_shader");
     auto windowShader = ResourceManager::getInstance().getShader("window_shader");
     auto skyboxShader = ResourceManager::getInstance().getShader("skybox_shader");
+    auto reflectiveBoxShader = ResourceManager::getInstance().getShader("reflective_box_shader");
     // MATERIALS
     ResourceManager::getInstance().loadMaterial("floor_material", simpleShader);
-    ResourceManager::getInstance().loadMaterial("wall_material", lambertShader);
     ResourceManager::getInstance().loadMaterial("light_material", simpleShader);
     ResourceManager::getInstance().loadMaterial("grid_material", simpleShader);
     ResourceManager::getInstance().loadMaterial("gizmo_material", gizmoShader);
+    ResourceManager::getInstance().loadMaterial("wall_material", lambertShader);
     ResourceManager::getInstance().loadMaterial("player_material", lambertShader);
     ResourceManager::getInstance().loadMaterial("soldier_material", modelShader);
     ResourceManager::getInstance().loadMaterial("tank_material", modelShader);
     ResourceManager::getInstance().loadMaterial("window_material", windowShader);
     ResourceManager::getInstance().loadMaterial("skybox_material", skyboxShader);
+    ResourceManager::getInstance().loadMaterial("reflective_box_material", reflectiveBoxShader);
 
     //       ▄▄▄▄███▄▄▄▄    ▄██████▄  ████████▄     ▄████████  ▄█          ▄████████ 
     //     ▄██▀▀▀███▀▀▀██▄ ███    ███ ███   ▀███   ███    ███ ███         ███    ███ 
@@ -122,6 +124,12 @@ bool SoldierScene::init(Registry& registry) {
     skyboxM->setTextureType(GL_TEXTURE_CUBE_MAP);
     auto skyboxMM = std::make_shared<Model>("skybox_model", std::move(skyboxM));
     ResourceManager::getInstance().addModel(std::move(skyboxMM));
+    // --- reflective box
+    auto reflectiveBox = MeshGenerator::createCuboid(5.0f, 5.0f, 5.0f, skyboxTexture);
+    auto reflectiveBoxM = std::make_unique<Mesh>(std::move(reflectiveBox));
+    reflectiveBoxM->setTextureType(GL_TEXTURE_CUBE_MAP);
+    auto reflectiveBoxMM = std::make_shared<Model>("reflective_box_model", std::move(reflectiveBoxM));
+    ResourceManager::getInstance().addModel(std::move(reflectiveBoxMM));
 
     //       ▄████████ ███▄▄▄▄       ███      ▄█      ███      ▄█     ▄████████    ▄████████ 
     //      ███    ███ ███▀▀▀██▄ ▀█████████▄ ███  ▀█████████▄ ███    ███    ███   ███    ███ 
@@ -297,6 +305,15 @@ bool SoldierScene::init(Registry& registry) {
         registry.addComponent<IdentityComponent>(skyboxE, "skybox");
         registry.addComponent<TransformComponent>(skyboxE, glm::vec3(0.0f));
         registry.addComponent<RenderComponent>(skyboxE, skyboxModel, skyboxMaterial, RenderQueueType::SINGLES);
+    }
+    // --- reflective box
+    auto reflectiveBoxModel = ResourceManager::getInstance().getModel("reflective_box_model");
+    auto reflectiveBoxMaterial = ResourceManager::getInstance().getMaterial("reflective_box_material");
+    if (reflectiveBoxModel && reflectiveBoxMaterial) {
+        Entity reflectiveBoxE = registry.createEntity();
+        registry.addComponent<IdentityComponent>(reflectiveBoxE, "reflective_box");
+        registry.addComponent<TransformComponent>(reflectiveBoxE, glm::vec3(15.0f, -2.5f, 25.0f));
+        registry.addComponent<RenderComponent>(reflectiveBoxE, reflectiveBoxModel, reflectiveBoxMaterial);
     }
 
     return Scene::init(registry);

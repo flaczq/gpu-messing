@@ -57,6 +57,7 @@ void OpenGLRenderer::init(int screenWidth, int screenHeight) {
     ResourceManager::getInstance().loadShader("window_shader", "../shaders/window.vert", "../shaders/window.frag");
     ResourceManager::getInstance().loadShader("screen_tex_shader", "../shaders/screen_tex.vert", "../shaders/screen_tex.frag");
     ResourceManager::getInstance().loadShader("skybox_shader", "../shaders/skybox.vert", "../shaders/skybox.frag");
+    ResourceManager::getInstance().loadShader("reflective_box_shader", "../shaders/reflective.vert", "../shaders/reflective.frag");
 
     m_renderImmediateShader = ResourceManager::getInstance().getShader("simple_shader");
     m_screenTexShader = ResourceManager::getInstance().getShader("screen_tex_shader");

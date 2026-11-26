@@ -194,17 +194,8 @@ namespace MeshGenerator {
 		return Mesh(std::move(vertices), std::move(indices), std::move(textures));
 	}
 
-	Mesh createWall(float width, float height, float depth, float uvTiling) {
-		//std::vector<Mesh> meshes;
-		//std::vector<Vertex> vertices;
-		//std::vector<unsigned int> indices;
-		//std::vector<std::shared_ptr<Texture>> textures;
-
-		//// TODO
-		//meshes.push_back(Mesh(vertices, indices, textures));
-
-		//return meshes;
-		return createCuboid(width, height, depth);
+	Mesh createWall(float width, float height, float depth, std::shared_ptr<Texture> texture, float uvTiling) {
+		return createCuboid(width, height, depth, texture);
 	}
 
 	Mesh createScreenQuad(float width, float height, std::shared_ptr<Texture> texture, float uvTiling) {
