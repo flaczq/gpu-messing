@@ -5,10 +5,10 @@
 
 enum class RenderQueueType {
 	OPAQUE,
+	SKYBOX,
 	STENCIL,
 	OUTLINE,
 	BLENDING,
-	SINGLES,
 	TOP_LAYER,
 	UI
 };

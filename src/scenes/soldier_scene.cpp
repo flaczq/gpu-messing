@@ -42,7 +42,7 @@ bool SoldierScene::init(Registry& registry) {
     ResourceManager::getInstance().loadModel("gizmo_model", "../assets/models/Gizmo.fbx");
     ResourceManager::getInstance().loadModel("player_model", "../assets/models/RiggedFpsArms.fbx");
     ResourceManager::getInstance().loadModel("soldier_model", "../assets/models/Soldier.glb");
-    ResourceManager::getInstance().loadModel("tank_model", "../assets/models/ShermanTank.glb");
+    //ResourceManager::getInstance().loadModel("flamethrower_model", "../assets/models/flamethrower.glb");
     // SHADERS
     auto simpleShader = ResourceManager::getInstance().getShader("simple_shader");
     auto gizmoShader = ResourceManager::getInstance().getShader("gizmo_shader");
@@ -59,7 +59,7 @@ bool SoldierScene::init(Registry& registry) {
     ResourceManager::getInstance().loadMaterial("wall_material", lambertShader);
     ResourceManager::getInstance().loadMaterial("player_material", lambertShader);
     ResourceManager::getInstance().loadMaterial("soldier_material", modelShader);
-    ResourceManager::getInstance().loadMaterial("tank_material", modelShader);
+    ResourceManager::getInstance().loadMaterial("flamethrower_material", modelShader);
     ResourceManager::getInstance().loadMaterial("window_material", windowShader);
     ResourceManager::getInstance().loadMaterial("skybox_material", skyboxShader);
     ResourceManager::getInstance().loadMaterial("reflective_box_material", reflectiveBoxShader);
@@ -219,10 +219,10 @@ bool SoldierScene::init(Registry& registry) {
         Entity playerE = registry.createEntity();
         registry.addComponent<IdentityComponent>(playerE, "player");
         registry.addComponent<TransformComponent>(playerE, glm::vec3(9.0f, 0.0f, 14.0f), glm::quat(), glm::vec3(0.2f));
-        //(-8.917559, -5.276115, -1.064211)(3.635565, 5.276115, 1.111632)
-        registry.addComponent<PhysicsComponent>(playerE, playerModel->getAABBMin() * 0.2f, playerModel->getAABBMax() * 0.2f, PhysicsLayer::TOP);
         registry.addComponent<PlayerComponent>(playerE, true);
         registry.addComponent<CameraComponent>(playerE, true);
+        //(-8.917559, -5.276115, -1.064211)(3.635565, 5.276115, 1.111632)
+        registry.addComponent<PhysicsComponent>(playerE, playerModel->getAABBMin() * 0.2f, playerModel->getAABBMax() * 0.2f, PhysicsLayer::TOP);
         registry.addComponent<RenderComponent>(playerE, playerModel, playerMaterial, RenderQueueType::TOP_LAYER);
     }
     // --- soldier
@@ -246,17 +246,16 @@ bool SoldierScene::init(Registry& registry) {
             }
         }
     }
-    // --- sherman tank
-    /*auto tankModel = ResourceManager::getInstance().getModel("tank_model");
-    auto tankMaterial = ResourceManager::getInstance().getMaterial("tank_material");
-    if (tankModel && tankMaterial) {
-        glm::quat tRotQ = glm::angleAxis(glm::radians(90.0f), glm::vec3(1.0f, 0.0f, 0.0f));
-        Entity tankE = registry.createEntity();
-        registry.addComponent<IdentityComponent>(tankE, "tank");
-        registry.addComponent<TransformComponent>(tankE, glm::vec3(15.0f, 0.01f, 8.0f), tRotQ, glm::vec3(5.0f));
-        registry.addComponent<RenderComponent>(tankE, tankModel, tankMaterial);
-        registry.addComponent<PhysicsComponent>(tankE, tankModel->getAABBMin(), tankModel->getAABBMax());
-    }*/
+    // --- flamethrower
+    auto flamethrowerModel = ResourceManager::getInstance().getModel("flamethrower_model");
+    auto flamethrowerMaterial = ResourceManager::getInstance().getMaterial("flamethrower_material");
+    if (flamethrowerModel && flamethrowerMaterial) {
+        Entity flamethrowerE = registry.createEntity();
+        registry.addComponent<IdentityComponent>(flamethrowerE, "flamethrower");
+        registry.addComponent<TransformComponent>(flamethrowerE, glm::vec3(5.0f, 0.0f, 22.0f));
+        registry.addComponent<PhysicsComponent>(flamethrowerE, flamethrowerModel->getAABBMin(), flamethrowerModel->getAABBMax());
+        registry.addComponent<RenderComponent>(flamethrowerE, flamethrowerModel, flamethrowerMaterial);
+    }
     // --- stencil boxes
     auto stencilBoxModel = ResourceManager::getInstance().getModel("stencil_box_model");
     auto stencilBox1Material = ResourceManager::getInstance().getMaterial("window_material");
@@ -304,7 +303,7 @@ bool SoldierScene::init(Registry& registry) {
         Entity skyboxE = registry.createEntity();
         registry.addComponent<IdentityComponent>(skyboxE, "skybox");
         registry.addComponent<TransformComponent>(skyboxE, glm::vec3(0.0f));
-        registry.addComponent<RenderComponent>(skyboxE, skyboxModel, skyboxMaterial, RenderQueueType::SINGLES);
+        registry.addComponent<RenderComponent>(skyboxE, skyboxModel, skyboxMaterial, RenderQueueType::SKYBOX);
     }
     // --- reflective box
     auto reflectiveBoxModel = ResourceManager::getInstance().getModel("reflective_box_model");

@@ -123,6 +123,7 @@
     <None Include="shaders\skybox.vert" />
     <None Include="shaders\reflective.frag" />
     <None Include="shaders\reflective.vert" />
+    <None Include="assets\models\flamethrower.glb" />
   </ItemGroup>
   <ItemGroup>
     <Image Include="assets\clearlyai.jpg">

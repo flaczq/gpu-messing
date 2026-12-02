@@ -65,10 +65,10 @@ private:
 
 	RenderContext m_renderContext{};
 	std::vector<RenderCommand> m_opaqueQueue{};
+	std::vector<RenderCommand> m_skyboxQueue{};
 	std::vector<RenderCommand> m_stencilQueue{};
 	std::vector<RenderCommand> m_outlineQueue{};
 	std::vector<RenderCommand> m_blendingQueue{};
-	std::vector<RenderCommand> m_singlesQueue{};
 	std::vector<RenderCommand> m_topLayerQueue{};
 	std::vector<RenderCommand> m_uiQueue{};
 	std::vector<RenderImmediateCommand> m_renderImmediateCommands{};

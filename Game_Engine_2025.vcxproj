@@ -48,6 +48,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include=".gitignore" />
+    <None Include="assets\models\flamethrower.glb" />
     <None Include="assets\models\Gizmo.fbx" />
     <None Include="assets\models\RiggedFpsArms.fbx" />
     <None Include="assets\models\Soldier.glb" />

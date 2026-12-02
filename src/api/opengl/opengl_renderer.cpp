@@ -154,6 +154,19 @@ void OpenGLRenderer::render(RenderState state) {
     }
 }
 
+void OpenGLRenderer::skyboxPass(RenderState state) {
+    switch (state) {
+    case RenderState::BEFORE:
+        // skybox
+        glDepthFunc(GL_LEQUAL);
+        glDepthMask(GL_FALSE);
+        break;
+    case RenderState::AFTER:
+        glDepthMask(GL_TRUE);
+        glDepthFunc(GL_LESS);
+    }
+}
+
 void OpenGLRenderer::stencilPass() {
     glEnable(GL_STENCIL_TEST);
     glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
@@ -190,19 +203,6 @@ void OpenGLRenderer::blendingPass(RenderState state) {
             glEnable(GL_CULL_FACE);
             glDisable(GL_BLEND);
             break;
-    }
-}
-
-void OpenGLRenderer::singlesPass(RenderState state) {
-    switch (state) {
-        case RenderState::BEFORE:
-            // skybox
-            glDepthFunc(GL_LEQUAL);
-            glDepthMask(GL_FALSE);
-            break;
-        case RenderState::AFTER:
-            glDepthMask(GL_TRUE);
-            glDepthFunc(GL_LESS);
     }
 }
 

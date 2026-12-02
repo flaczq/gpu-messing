@@ -27,7 +27,7 @@ void ResourceManager::addModel(std::shared_ptr<Model> model) {
 	}
 
 	m_models[name] = std::move(model);
-	LOG("Adding Model: " << name << " with mesh from MeshGenerator");
+	LOG("Added Model: " << name << " with mesh from MeshGenerator");
 }
 
 void ResourceManager::loadModel(const std::string& name, const std::string& path) {
@@ -37,7 +37,7 @@ void ResourceManager::loadModel(const std::string& name, const std::string& path
 	}
 
 	m_models[name] = std::make_shared<Model>(name, path);
-	LOG("Loading Model: " << name << " from path: " << path);
+	LOG("Loaded Model: " << name << " from path: " << path);
 }
 
 void ResourceManager::loadShader(const std::string& name, const char* vertPath, const char* fragPath) {
@@ -47,7 +47,7 @@ void ResourceManager::loadShader(const std::string& name, const char* vertPath, 
 	}
 
 	m_shaders[name] = std::make_shared<Shader>(vertPath, fragPath);
-	LOG("Loading Shader: " << name << " (ID: " << m_shaders[name]->getID() << ") from path: " << vertPath << " and " << fragPath);
+	LOG("Loaded Shader: " << name << " (ID: " << m_shaders[name]->getID() << ") from path: " << vertPath << " and " << fragPath);
 }
 
 void ResourceManager::loadMaterial(const std::string& name, std::shared_ptr<Shader> shader) {
@@ -57,7 +57,7 @@ void ResourceManager::loadMaterial(const std::string& name, std::shared_ptr<Shad
 	}
 
 	m_materials[name] = std::make_shared<Material>(name, shader);
-	LOG("Loading Material: " << name << " with shader ID: " << shader->getID());
+	LOG("Loaded Material: " << name << " with shader ID: " << shader->getID());
 }
 
 void ResourceManager::loadTexture(const std::string& name, const char* path, const std::string& typeName) {
@@ -73,7 +73,7 @@ void ResourceManager::loadTexture(const std::string& name, const char* path, con
 	texture->path = path;
 
 	m_textures[name] = std::move(texture);
-	LOG("Loading Texture: " << name << " from path : " << path);
+	LOG("Loaded Texture: " << name << " from path : " << path);
 }
 
 void ResourceManager::loadCubeMapTexture(const std::string& name, const std::vector<std::string>& cubeMapPaths) {
@@ -90,7 +90,7 @@ void ResourceManager::loadCubeMapTexture(const std::string& name, const std::vec
 	texture->path = cubeMapPaths[0];
 
 	m_textures[name] = std::move(texture);
-	LOG("Loading CubeMap Texture: " << name << " from path (0): " << cubeMapPaths[0]);
+	LOG("Loaded CubeMap Texture: " << name << " from path (0): " << cubeMapPaths[0]);
 }
 
 void ResourceManager::allocateTextureMemory(const std::string& name, const char* path, int width, int height, const std::string& typeName) {

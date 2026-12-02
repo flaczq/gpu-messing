@@ -33,7 +33,7 @@ bool RenderSystem::init(int screenWidth, int screenHeight) {
     m_stencilQueue.reserve(100);
     m_outlineQueue.reserve(100);
     m_blendingQueue.reserve(100);
-    m_singlesQueue.reserve(100);
+    m_skyboxQueue.reserve(100);
     m_topLayerQueue.reserve(100);
     m_uiQueue.reserve(100);
 
@@ -200,8 +200,8 @@ void RenderSystem::m_registerInQueue(RenderQueueType queueType, const RenderComm
         case RenderQueueType::BLENDING:
             m_blendingQueue.push_back(command);
             break;
-        case RenderQueueType::SINGLES:
-            m_singlesQueue.push_back(command);
+        case RenderQueueType::SKYBOX:
+            m_skyboxQueue.push_back(command);
             break;
         case RenderQueueType::TOP_LAYER:
             m_topLayerQueue.push_back(command);
@@ -227,6 +227,22 @@ void RenderSystem::execute() {
     if (!m_opaqueQueue.empty()) {
         m_sortQueueByMaterial(m_opaqueQueue);
         m_renderSortedQueue(m_opaqueQueue, "opaque pass", m_renderContext.cameraProjection, m_renderContext.cameraView);
+    }
+
+    //       ▄████████    ▄█   ▄█▄ ▄██   ▄   ▀█████████▄   ▄██████▄  ▀████    ▐████▀ 
+    //      ███    ███   ███ ▄███▀ ███   ██▄   ███    ███ ███    ███   ███▌   ████▀  
+    //      ███    █▀    ███▐██▀   ███▄▄▄███   ███    ███ ███    ███    ███  ▐███    
+    //      ███         ▄█████▀    ▀▀▀▀▀▀███  ▄███▄▄▄██▀  ███    ███    ▀███▄███▀    
+    //    ▀███████████ ▀▀█████▄    ▄██   ███ ▀▀███▀▀▀██▄  ███    ███    ████▀██▄     
+    //             ███   ███▐██▄   ███   ███   ███    ██▄ ███    ███   ▐███  ▀███    
+    //       ▄█    ███   ███ ▀███▄ ███   ███   ███    ███ ███    ███  ▄███     ███▄  
+    //     ▄████████▀    ███   ▀█▀  ▀█████▀  ▄█████████▀   ▀██████▀  ████       ███▄ 
+    //                   ▀                                                           
+    if (!m_skyboxQueue.empty()) {
+        m_renderer->skyboxPass(RenderState::BEFORE);
+        m_sortQueueByMaterial(m_skyboxQueue);
+        m_renderSortedQueue(m_skyboxQueue, "skybox pass", m_renderContext.cameraProjection, m_renderContext.noTranslationCameraView);
+        m_renderer->skyboxPass(RenderState::AFTER);
     }
 
     //       ▄████████     ███        ▄████████ ███▄▄▄▄    ▄████████  ▄█   ▄█       
@@ -274,23 +290,6 @@ void RenderSystem::execute() {
         m_sortQueueByDistance(m_blendingQueue);
         m_renderSortedQueue(m_blendingQueue, "blending pass", m_renderContext.cameraProjection, m_renderContext.cameraView);
         m_renderer->blendingPass(RenderState::AFTER);
-    }
-
-    //       ▄████████  ▄█  ███▄▄▄▄      ▄██████▄   ▄█          ▄████████    ▄████████ 
-    //      ███    ███ ███  ███▀▀▀██▄   ███    ███ ███         ███    ███   ███    ███ 
-    //      ███    █▀  ███▌ ███   ███   ███    █▀  ███         ███    █▀    ███    █▀  
-    //      ███        ███▌ ███   ███  ▄███        ███        ▄███▄▄▄       ███        
-    //    ▀███████████ ███▌ ███   ███ ▀▀███ ████▄  ███       ▀▀███▀▀▀     ▀███████████ 
-    //             ███ ███  ███   ███   ███    ███ ███         ███    █▄           ███ 
-    //       ▄█    ███ ███  ███   ███   ███    ███ ███▌    ▄   ███    ███    ▄█    ███ 
-    //     ▄████████▀  █▀    ▀█   █▀    ████████▀  █████▄▄██   ██████████  ▄████████▀  
-    //                                             ▀                                   
-    if (!m_singlesQueue.empty()) {
-        // single models: skybox, ...
-        m_renderer->singlesPass(RenderState::BEFORE);
-        m_sortQueueByMaterial(m_singlesQueue);
-        m_renderSortedQueue(m_singlesQueue, "singles pass", m_renderContext.cameraProjection, m_renderContext.noTranslationCameraView);
-        m_renderer->singlesPass(RenderState::AFTER);
     }
 
     //        ███      ▄██████▄     ▄███████▄                        
@@ -345,7 +344,7 @@ void RenderSystem::execute() {
     m_stencilQueue.clear();
     m_outlineQueue.clear();
     m_blendingQueue.clear();
-    m_singlesQueue.clear();
+    m_skyboxQueue.clear();
     m_topLayerQueue.clear();
     m_uiQueue.clear();
 }

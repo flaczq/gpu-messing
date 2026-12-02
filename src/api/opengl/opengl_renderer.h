@@ -29,10 +29,10 @@ public:
 	void beginFrame(int x, int y, int width, int height) override;
 	void beginFrameMinimap(int x, int y, int minimapWidth, int minimapHeight) override;
 	void render(RenderState state) override;
+	void skyboxPass(RenderState state) override;
 	void stencilPass() override;
 	void outlinePass(RenderState state) override;
 	void blendingPass(RenderState state) override;
-	void singlesPass(RenderState state) override;
 	void topLayerPass() override;
 	void endFrame() override;
 	void endFrameMinimap() override;
