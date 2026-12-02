@@ -127,6 +127,13 @@ void Mesh::m_setupMesh() {
     glBufferData(GL_ARRAY_BUFFER, m_vertices.size() * sizeof(Vertex), m_vertices.data(), GL_STATIC_DRAW);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_EBO);
     glBufferData(GL_ELEMENT_ARRAY_BUFFER, m_indices.size() * sizeof(unsigned int), m_indices.data(), GL_STATIC_DRAW);
+    
+    // target, offset, size, data
+    //glBufferSubData(GL_ARRAY_BUFFER, 24, sizeof(data), &data);
+    // get buffer pointer and copy data to memory
+    //void* ptr = glMapBuffer(GL_ARRAY_BUFFER, GL_WRITE_ONLY);
+    //memcpy(ptr, data, sizeof(data));
+    //glUnmapBuffer(GL_ARRAY_BUFFER);
 
     // 1. location in vertex
     // 2. type: vec2/vec3/int/float (2/3/4/4)
