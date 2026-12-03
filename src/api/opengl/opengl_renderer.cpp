@@ -96,8 +96,12 @@ void OpenGLRenderer::init(int screenWidth, int screenHeight) {
         auto containerTexture = ResourceManager::getInstance().getTexture("container_texture");
         auto fboM = MeshGenerator::createScreenQuad(2.0f, 2.0f, containerTexture);
         m_framebufferMesh = std::make_unique<Mesh>(std::move(fboM));
+        //m_framebufferMesh->setDrawType(GL_POINTS);
         m_screenFbo = std::make_unique<FrameBuffer>(containerTexture);
     }
+
+    // GL_POINTS size
+    //glEnable(GL_PROGRAM_POINT_SIZE);
 }
 
 void OpenGLRenderer::beginFrame(int x, int y, int width, int height) {

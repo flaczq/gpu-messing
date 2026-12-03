@@ -13,17 +13,14 @@ void AISystem::fixedUpdate(Registry& registry, float fixedt) {
         auto* transform = registry.getComponent<TransformComponent>(entity);
         auto* physics = registry.getComponent<PhysicsComponent>(entity);
         auto* ai = registry.getComponent<AIComponent>(entity);
-        
-        //if (!physics->isColliding) {
-        //    static float tt = 0.0f;
-        //    tt += fixedt;
-        //    float x = sin(tt * 0.5f) * 2.0f;
-        //    float z = cos(tt);
-        //    glm::vec3 newPos = glm::normalize(glm::vec3(x, 0.0f, z));
-        //    transform->position = newPos * ai->speedMultiplier;
-        //    transform->rotation = newPos * ai->speedMultiplier;
-        //}
-        //glm::vec3 direction = glm::vec3(0.0f, 0.0, 1.0f);
-        //transform->position.z += ai->speedMultiplier * fixedt;
+
+        float stepDelta = ai->speedMultiplier * fixedt;
+        ai->distanceTraveled += stepDelta;
+        transform->position.z += stepDelta * ai->movingForward;
+
+        if (ai->distanceTraveled > 10.0f) {
+            ai->distanceTraveled -= 10.0f;
+            ai->movingForward *= -1.0f;
+        }
     }
 }

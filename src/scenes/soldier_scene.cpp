@@ -100,6 +100,13 @@ bool SoldierScene::init(Registry& registry) {
     gridM->setDrawType(GL_LINES);
     auto gridMM = std::make_shared<Model>("grid_model", std::move(gridM));
     ResourceManager::getInstance().addModel(std::move(gridMM));
+    // --- skybox
+    auto skyboxTexture = ResourceManager::getInstance().getTexture("skybox_texture");
+    auto skybox = MeshGenerator::createSkybox(skyboxTexture);
+    auto skyboxM = std::make_unique<Mesh>(std::move(skybox));
+    skyboxM->setTextureType(GL_TEXTURE_CUBE_MAP);
+    auto skyboxMM = std::make_shared<Model>("skybox_model", std::move(skyboxM));
+    ResourceManager::getInstance().addModel(std::move(skyboxMM));
     // --- stencil boxes
     auto stencilBox = MeshGenerator::createCuboid(3.0f, 3.0f, 3.0f);
     auto stencilBoxM = std::make_unique<Mesh>(std::move(stencilBox));
@@ -117,13 +124,6 @@ bool SoldierScene::init(Registry& registry) {
     auto grassM = std::make_unique<Mesh>(std::move(grass));
     auto grassMM = std::make_shared<Model>("grass_model", std::move(grassM));
     ResourceManager::getInstance().addModel(std::move(grassMM));
-    // --- skybox
-    auto skyboxTexture = ResourceManager::getInstance().getTexture("skybox_texture");
-    auto skybox = MeshGenerator::createSkybox(skyboxTexture);
-    auto skyboxM = std::make_unique<Mesh>(std::move(skybox));
-    skyboxM->setTextureType(GL_TEXTURE_CUBE_MAP);
-    auto skyboxMM = std::make_shared<Model>("skybox_model", std::move(skyboxM));
-    ResourceManager::getInstance().addModel(std::move(skyboxMM));
     // --- reflective box
     auto reflectiveBox = MeshGenerator::createCuboid(5.0f, 5.0f, 5.0f, skyboxTexture);
     auto reflectiveBoxM = std::make_unique<Mesh>(std::move(reflectiveBox));
@@ -241,13 +241,13 @@ bool SoldierScene::init(Registry& registry) {
             registry.addComponent<TransformComponent>(soldierE, sPos, sRotQ, glm::vec3(100.0f));
             registry.addComponent<PhysicsComponent>(soldierE, soldierModel->getAABBMin(), soldierModel->getAABBMax(), PhysicsLayer::TOP);
             registry.addComponent<RenderComponent>(soldierE, soldierModel, soldierMaterial);
-            if (i > 42) {
+            if (i == 45) {
                 registry.addComponent<AIComponent>(soldierE);
             }
         }
     }
     // --- flamethrower
-    auto flamethrowerModel = ResourceManager::getInstance().getModel("flamethrower_model");
+    /*auto flamethrowerModel = ResourceManager::getInstance().getModel("flamethrower_model");
     auto flamethrowerMaterial = ResourceManager::getInstance().getMaterial("flamethrower_material");
     if (flamethrowerModel && flamethrowerMaterial) {
         Entity flamethrowerE = registry.createEntity();
@@ -255,6 +255,15 @@ bool SoldierScene::init(Registry& registry) {
         registry.addComponent<TransformComponent>(flamethrowerE, glm::vec3(5.0f, 0.0f, 22.0f));
         registry.addComponent<PhysicsComponent>(flamethrowerE, flamethrowerModel->getAABBMin(), flamethrowerModel->getAABBMax());
         registry.addComponent<RenderComponent>(flamethrowerE, flamethrowerModel, flamethrowerMaterial);
+    }*/
+    // --- skybox
+    auto skyboxModel = ResourceManager::getInstance().getModel("skybox_model");
+    auto skyboxMaterial = ResourceManager::getInstance().getMaterial("skybox_material");
+    if (skyboxModel && skyboxMaterial) {
+        Entity skyboxE = registry.createEntity();
+        registry.addComponent<IdentityComponent>(skyboxE, "skybox");
+        registry.addComponent<TransformComponent>(skyboxE, glm::vec3(0.0f));
+        registry.addComponent<RenderComponent>(skyboxE, skyboxModel, skyboxMaterial, RenderQueueType::SKYBOX);
     }
     // --- stencil boxes
     auto stencilBoxModel = ResourceManager::getInstance().getModel("stencil_box_model");
@@ -295,15 +304,6 @@ bool SoldierScene::init(Registry& registry) {
         registry.addComponent<IdentityComponent>(grassE, "grass_2");
         registry.addComponent<TransformComponent>(grassE, glm::vec3(-2.0f, 1.0f, 2.0f), glm::angleAxis(glm::radians(-90.0f), glm::vec3(1.0f, 0.0f, 0.0f)));
         registry.addComponent<RenderComponent>(grassE, grassModel, windowMaterial, RenderQueueType::BLENDING);
-    }
-    // --- skybox
-    auto skyboxModel = ResourceManager::getInstance().getModel("skybox_model");
-    auto skyboxMaterial = ResourceManager::getInstance().getMaterial("skybox_material");
-    if (skyboxModel && skyboxMaterial) {
-        Entity skyboxE = registry.createEntity();
-        registry.addComponent<IdentityComponent>(skyboxE, "skybox");
-        registry.addComponent<TransformComponent>(skyboxE, glm::vec3(0.0f));
-        registry.addComponent<RenderComponent>(skyboxE, skyboxModel, skyboxMaterial, RenderQueueType::SKYBOX);
     }
     // --- reflective box
     auto reflectiveBoxModel = ResourceManager::getInstance().getModel("reflective_box_model");

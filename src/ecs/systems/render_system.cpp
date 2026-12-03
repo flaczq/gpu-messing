@@ -191,6 +191,9 @@ void RenderSystem::m_registerInQueue(RenderQueueType queueType, const RenderComm
         case RenderQueueType::OPAQUE:
             m_opaqueQueue.push_back(command);
             break;
+        case RenderQueueType::SKYBOX:
+            m_skyboxQueue.push_back(command);
+            break;
         case RenderQueueType::STENCIL:
             m_stencilQueue.push_back(command);
             break;
@@ -199,9 +202,6 @@ void RenderSystem::m_registerInQueue(RenderQueueType queueType, const RenderComm
             break;
         case RenderQueueType::BLENDING:
             m_blendingQueue.push_back(command);
-            break;
-        case RenderQueueType::SKYBOX:
-            m_skyboxQueue.push_back(command);
             break;
         case RenderQueueType::TOP_LAYER:
             m_topLayerQueue.push_back(command);
@@ -212,7 +212,7 @@ void RenderSystem::m_registerInQueue(RenderQueueType queueType, const RenderComm
     }
 }
 
-// ORDER: opaque -> transparent back-to-front
+// ORDER: opaque -> skybox -> transparent back-to-front -> top-layer -> ui
 void RenderSystem::execute() {
     m_renderer->render(RenderState::BEFORE);
 

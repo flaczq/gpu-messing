@@ -1,9 +1,9 @@
 #version 330 core
 
-out vec4 FragColor;
-
 in vec3 FragPos;
 in vec3 Color;
+
+out vec4 FragColor;
 
 void main() {
     float brightness = (Color.r + Color.g + Color.b) / 3.0;
