@@ -11,6 +11,10 @@ out VS_OUT {
 	vec3 FragPos;
 } vs_out;
 
+layout (std140) uniform Matrices {
+	mat4 projection;
+	mat4 view;
+};
 uniform mat4 model;
 uniform mat3 normalMatrix;
 

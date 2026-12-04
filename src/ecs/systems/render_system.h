@@ -1,7 +1,10 @@
 #pragma once
 
-#include "../../api/i_renderer.h"
+#include "../../configs/gl_config.hpp"
 #include "../../configs/math_config.hpp"
+#include "../../graphics/frame_buffer.h"
+#include "../../graphics/mesh.h"
+#include "../../graphics/shader.h"
 #include "../components/camera_component.hpp"
 #include "../components/dir_light_movement_component.hpp"
 #include "../components/render_component.hpp"
@@ -9,12 +12,21 @@
 #include <memory>
 #include <vector>
 
+enum class RasterizationMode {
+	STANDARD = GL_FILL,
+	WIREFRAME = GL_LINE,
+	POINTCLOUD = GL_POINT
+};
 enum class RenderDebugMode {
 	NONE,
 	AABB,
 	LIGHTS
 };
 
+// FIXME configuration
+struct RenderConfiguration {
+	bool postProcessing = false;
+};
 struct RenderContext {
 	glm::mat4 cameraView{};
 	glm::mat4 noTranslationCameraView{};
@@ -42,27 +54,30 @@ struct RenderImmediateCommand {
 	glm::vec3 color{};
 };
 
+void framebuffer_size_callback(GLFWwindow* window, int width, int height);
+
 class Registry;
 
 class RenderSystem {
 public:
-	RenderSystem(std::unique_ptr<IRenderer> renderer);
-	~RenderSystem();
+	RenderSystem();
 
 	bool init(int screenWidth, int screenHeight);
 	void beginFrame(int width, int height) const;
 	void beginFrameMinimap(int minimapWidth, int minimapHeight);
 	void update(Registry& registry, float alpha);
 	void execute();
-	void endFrame();
+	void endFrame(GLFWwindow* window);
 	void endFrameMinimap();
 	void renderImmediate();
 	void toggleRasterizationMode();
 	void toggleRenderDebugMode();
 
 private:
-	std::unique_ptr<IRenderer> m_renderer{};
+	RasterizationMode m_rasterizationMode = RasterizationMode::STANDARD;
+	RenderDebugMode m_renderDebugMode = RenderDebugMode::NONE;
 
+	RenderConfiguration m_renderConfiguration{};
 	RenderContext m_renderContext{};
 	std::vector<RenderCommand> m_opaqueQueue{};
 	std::vector<RenderCommand> m_skyboxQueue{};
@@ -73,7 +88,13 @@ private:
 	std::vector<RenderCommand> m_uiQueue{};
 	std::vector<RenderImmediateCommand> m_renderImmediateCommands{};
 
-	RenderDebugMode m_renderDebugMode = RenderDebugMode::NONE;
+	std::unique_ptr<Mesh> m_aabbMesh{};
+	std::unique_ptr<Mesh> m_framebufferMesh{};
+	std::unique_ptr<Mesh> m_skyboxMesh{};
+	std::unique_ptr<FrameBuffer> m_screenFbo{};
+	std::shared_ptr<Shader> m_renderImmediateShader{};
+	std::shared_ptr<Shader> m_screenTexShader{};
+	unsigned int uboMatrices;
 
 	void m_registerInQueue(RenderQueueType queueType, const RenderCommand& command);
 	void m_sortQueueByMaterial(std::vector<RenderCommand>& queue) const;

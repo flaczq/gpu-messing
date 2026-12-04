@@ -6,9 +6,11 @@ layout (location = 1) in vec3 aColor;
 out vec3 FragPos;
 out vec3 Color;
 
+layout (std140) uniform Matrices {
+	mat4 projection;
+	mat4 view;
+};
 uniform mat4 model;
-uniform mat4 view;
-uniform mat4 projection;
 
 void main() {
 	FragPos = vec3(model * vec4(aPos, 1.0f));

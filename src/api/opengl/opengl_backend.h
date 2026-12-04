@@ -31,7 +31,7 @@ private:
     DirLightMovementSystem m_dirLightMovementSystem{};
     PhysicsSystem m_physicsSystem{};
     PlayerSystem m_playerSystem{};
-    RenderSystem m_renderSystem; // OpenGLRenderer in constructor
+    RenderSystem m_renderSystem{};
     TransformSystem m_transformSystem{};
 
     // for showFps()

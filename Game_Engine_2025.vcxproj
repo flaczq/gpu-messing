@@ -21,8 +21,6 @@
   <ItemGroup>
     <ClCompile Include="src\api\i_backend.cpp" />
     <ClCompile Include="src\api\opengl\opengl_backend.cpp" />
-    <ClCompile Include="src\api\opengl\opengl_renderer.cpp" />
-    <ClCompile Include="src\api\i_renderer.cpp" />
     <ClCompile Include="src\ecs\registry.cpp" />
     <ClCompile Include="src\ecs\systems\ai_system.cpp" />
     <ClCompile Include="src\ecs\systems\camera_system.cpp" />
@@ -101,9 +99,7 @@
     <Image Include="assets\wall.jpg" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="src\api\i_renderer.h" />
     <ClInclude Include="src\api\opengl\opengl_backend.h" />
-    <ClInclude Include="src\api\opengl\opengl_renderer.h" />
     <ClInclude Include="src\ecs\components\camera_component.hpp" />
     <ClInclude Include="src\ecs\components\i_component.hpp" />
     <ClInclude Include="src\ecs\components\identity_component.hpp" />

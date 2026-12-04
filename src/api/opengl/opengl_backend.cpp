@@ -15,17 +15,13 @@
 #include "../../utils/stats_constants.hpp"
 #include "../i_backend.h"
 #include "opengl_backend.h"
-#include "opengl_renderer.h"
 #include <ios>
 #include <iostream>
 #include <memory>
 #include <string>
 #include <thread>
 
-OpenGLBackEnd::OpenGLBackEnd()
-    : m_renderSystem(std::make_unique<OpenGLRenderer>(m_window))
-{
-}
+OpenGLBackEnd::OpenGLBackEnd() = default;
 
 bool OpenGLBackEnd::init(unsigned int width, unsigned int height) {
     //        ███        ▄█    █▄     ▄█     ▄████████       ▄█     ▄████████       ▄█      ███    
@@ -108,7 +104,7 @@ bool OpenGLBackEnd::init(unsigned int width, unsigned int height) {
     SceneManager::getInstance().init(m_registry);
 
     // set callbacks: window resize, single key click, mouse, scroll
-    glfwSetFramebufferSizeCallback(m_window, framebuffer_size_callback); // OpenGLRenderer
+    glfwSetFramebufferSizeCallback(m_window, framebuffer_size_callback); // RenderSystem
     glfwSetKeyCallback(m_window, key_callback); // InputManager
     glfwSetCursorPosCallback(m_window, mouse_callback); // InputManager
     glfwSetScrollCallback(m_window, scroll_callback); // InputManager
@@ -232,7 +228,7 @@ void OpenGLBackEnd::run() {
         m_renderSystem.execute();
         // debug mode
         m_renderSystem.renderImmediate();
-        m_renderSystem.endFrame();
+        m_renderSystem.endFrame(m_window);
 
         // reset input changes for mouse scroll and movement
         InputManager::getInstance().reset();
