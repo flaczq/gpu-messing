@@ -65,7 +65,7 @@ bool RenderSystem::init(int screenWidth, int screenHeight) {
     ResourceManager::getInstance().loadShader("window_shader", "../shaders/window.vert", "../shaders/window.frag");
     ResourceManager::getInstance().loadShader("screen_tex_shader", "../shaders/screen_tex.vert", "../shaders/screen_tex.frag");
     ResourceManager::getInstance().loadShader("skybox_shader", "../shaders/skybox.vert", "../shaders/skybox.frag");
-    ResourceManager::getInstance().loadShader("reflective_box_shader", "../shaders/reflective.vert", "../shaders/reflective.frag");
+    ResourceManager::getInstance().loadShader("reflective_box_shader", "../shaders/reflective.vert", "../shaders/reflective.frag", "../shaders/reflective.geom");
 
     m_renderImmediateShader = ResourceManager::getInstance().getShader("simple_shader");
     m_screenTexShader = ResourceManager::getInstance().getShader("screen_tex_shader");
@@ -108,9 +108,6 @@ bool RenderSystem::init(int screenWidth, int screenHeight) {
         m_screenFbo = std::make_unique<FrameBuffer>(containerTexture);
     }
 
-    // GL_POINTS size
-    //glEnable(GL_PROGRAM_POINT_SIZE);
-
     //    ███    █▄  ▀█████████▄   ▄██████▄  
     //    ███    ███   ███    ███ ███    ███ 
     //    ███    ███   ███    ███ ███    ███ 
@@ -119,11 +116,6 @@ bool RenderSystem::init(int screenWidth, int screenHeight) {
     //    ███    ███   ███    ██▄ ███    ███ 
     //    ███    ███   ███    ███ ███    ███ 
     //    ████████▀  ▄█████████▀   ▀██████▀  
-    glGenBuffers(1, &uboMatrices);
-    glBindBuffer(GL_UNIFORM_BUFFER, uboMatrices);
-    glBufferData(GL_UNIFORM_BUFFER, 2 * sizeof(glm::mat4), NULL, GL_STATIC_DRAW);
-    glBindBuffer(GL_UNIFORM_BUFFER, 0);
-
     auto gizmoShader = ResourceManager::getInstance().getShader("gizmo_shader");
     auto lambertShader = ResourceManager::getInstance().getShader("lambert_shader");
     auto modelShader = ResourceManager::getInstance().getShader("model_shader");
@@ -146,7 +138,11 @@ bool RenderSystem::init(int screenWidth, int screenHeight) {
     glUniformBlockBinding(windowShader->getID(), windowShaderMatricesIndex, 0);
     glUniformBlockBinding(skyboxShader->getID(), skyboxShaderMatricesIndex, 0);
     glUniformBlockBinding(reflectiveBoxShader->getID(), reflectiveBoxMatricesIndex, 0);
-    
+
+    glGenBuffers(1, &uboMatrices);
+    glBindBuffer(GL_UNIFORM_BUFFER, uboMatrices);
+    glBufferData(GL_UNIFORM_BUFFER, 2 * sizeof(glm::mat4), NULL, GL_STATIC_DRAW);
+    glBindBuffer(GL_UNIFORM_BUFFER, 0);
     //glBindBufferBase(GL_UNIFORM_BUFFER, 2, uboMatrices);
     // target, index, buffer (ubo), offset, size
     glBindBufferRange(GL_UNIFORM_BUFFER, 0, uboMatrices, 0, 2 * sizeof(glm::mat4));
@@ -159,6 +155,9 @@ bool RenderSystem::init(int screenWidth, int screenHeight) {
     m_blendingQueue.reserve(100);
     m_topLayerQueue.reserve(100);
     m_uiQueue.reserve(100);
+
+    // GL_POINTS size
+    //glEnable(GL_PROGRAM_POINT_SIZE);
 
     return true;
 }
@@ -618,6 +617,7 @@ void RenderSystem::m_renderSortedQueue(const std::vector<RenderCommand>& queue, 
         // draws per-entity (always)
         lastShader->setMat4fv("model", cmd.modelMatrix);
         lastShader->setMat3fv("normalMatrix", cmd.normalMatrix);
+        lastShader->setFloat("time", (float)glfwGetTime());
         //LOG_D("per-entity draws with shader: " << lastShader->getID());
 
         cmd.model->draw(*lastShader);

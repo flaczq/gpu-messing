@@ -10,7 +10,7 @@ public:
 	Shader& operator=(Shader&& other) noexcept;
 	Shader(const Shader&) = delete;
 	Shader& operator=(const Shader&) = delete;
-	Shader(const GLchar* vertPath, const GLchar* fragPath);
+	Shader(const GLchar* vertPath, const GLchar* fragPath, const GLchar* geomPath = nullptr);
 	~Shader();
 
 	void use() const;
@@ -27,8 +27,13 @@ public:
 
 private:
 	unsigned int m_ID{};
-	unsigned int m_vertex{}, m_fragment{};
-	std::string m_vertexPath{}, m_fragmentPath{};
+	unsigned int m_vertex{};
+	unsigned int m_fragment{};
+	unsigned int m_geometry{};
+	std::string m_vertexPath{};
+	std::string m_fragmentPath{};
+	std::string m_geometryPath{};
 
 	void m_compileShaders();
+	std::string m_calculateShaderCode(const std::string& shaderPath);
 };

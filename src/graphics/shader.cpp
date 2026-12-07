@@ -24,9 +24,10 @@ Shader& Shader::operator=(Shader&& other) noexcept {
     return *this;
 }
 
-Shader::Shader(const GLchar* vertPath, const GLchar* fragPath) {
+Shader::Shader(const GLchar* vertPath, const GLchar* fragPath, const GLchar* geomPath) {
     m_vertexPath = vertPath;
     m_fragmentPath = fragPath;
+    m_geometryPath = (geomPath != nullptr) ? geomPath : "";
 
     m_compileShaders();
 }
@@ -73,42 +74,20 @@ void Shader::reload() {
 }
 
 void Shader::m_compileShaders() {
-    //    ┏┓•┓ ┏┓  ┓ ┏┓┏┓┳┓•┳┓┏┓
-    //    ┣ ┓┃ ┣   ┃ ┃┃┣┫┃┃┓┃┃┃┓
-    //    ┻ ┗┗┛┗┛  ┗┛┗┛┛┗┻┛┗┛┗┗┛
-    //                          
-    std::string vertexCode;
-    std::string fragmentCode;
-    std::ifstream vShaderFile;
-    std::ifstream fShaderFile;
-
-    vShaderFile.exceptions(std::ifstream::failbit | std::ifstream::badbit);
-    fShaderFile.exceptions(std::ifstream::failbit | std::ifstream::badbit);
-
-    try {
-        vShaderFile.open(m_vertexPath);
-        fShaderFile.open(m_fragmentPath);
-        std::stringstream vShaderStream, fShaderStream;
-        vShaderStream << vShaderFile.rdbuf();
-        fShaderStream << fShaderFile.rdbuf();
-        vShaderFile.close();
-        fShaderFile.close();
-        vertexCode = vShaderStream.str();
-        fragmentCode = fShaderStream.str();
-    } catch (std::ifstream::failure e) {
-        LOG_E("SHADER::READ_FAILED: " << m_vertexPath << " AND " << m_fragmentPath);
-    }
-    const char* vShaderCode = vertexCode.c_str();
-    const char* fShaderCode = fragmentCode.c_str();
-
     int success;
     char infoLog[512];
 
-
-    //    ┓┏┏┓┳┓┏┳┓┏┓┏┓┏┓  ┏┓┓┏┏┓┳┓┏┓┳┓
-    //    ┃┃┣ ┣┫ ┃ ┣  ┃┃   ┗┓┣┫┣┫┃┃┣ ┣┫
-    //    ┗┛┗┛┛┗ ┻ ┗┛┗┛┗┛  ┗┛┛┗┛┗┻┛┗┛┛┗
-    //                                 
+    //     ▄█    █▄     ▄████████    ▄████████     ███        ▄████████ ▀████    ▐████▀ 
+    //    ███    ███   ███    ███   ███    ███ ▀█████████▄   ███    ███   ███▌   ████▀  
+    //    ███    ███   ███    █▀    ███    ███    ▀███▀▀██   ███    █▀     ███  ▐███    
+    //    ███    ███  ▄███▄▄▄      ▄███▄▄▄▄██▀     ███   ▀  ▄███▄▄▄        ▀███▄███▀    
+    //    ███    ███ ▀▀███▀▀▀     ▀▀███▀▀▀▀▀       ███     ▀▀███▀▀▀        ████▀██▄     
+    //    ███    ███   ███    █▄  ▀███████████     ███       ███    █▄    ▐███  ▀███    
+    //    ███    ███   ███    ███   ███    ███     ███       ███    ███  ▄███     ███▄  
+    //     ▀██████▀    ██████████   ███    ███    ▄████▀     ██████████ ████       ███▄ 
+    //                              ███    ███                                          
+    std::string vShaderCodeStr = m_calculateShaderCode(m_vertexPath);
+    const char* vShaderCode = vShaderCodeStr.c_str();
     m_vertex = glCreateShader(GL_VERTEX_SHADER);
     glShaderSource(m_vertex, 1, &vShaderCode, NULL);
     glCompileShader(m_vertex);
@@ -119,10 +98,17 @@ void Shader::m_compileShaders() {
         LOG_E(infoLog);
     };
 
-    //    ┏┓┳┓┏┓┏┓┳┳┓┏┓┳┓┏┳┓  ┏┓┓┏┏┓┳┓┏┓┳┓
-    //    ┣ ┣┫┣┫┃┓┃┃┃┣ ┃┃ ┃   ┗┓┣┫┣┫┃┃┣ ┣┫
-    //    ┻ ┛┗┛┗┗┛┛ ┗┗┛┛┗ ┻   ┗┛┛┗┛┗┻┛┗┛┛┗
-    //                                    
+    //       ▄████████    ▄████████    ▄████████    ▄██████▄    ▄▄▄▄███▄▄▄▄      ▄████████ ███▄▄▄▄       ███     
+    //      ███    ███   ███    ███   ███    ███   ███    ███ ▄██▀▀▀███▀▀▀██▄   ███    ███ ███▀▀▀██▄ ▀█████████▄ 
+    //      ███    █▀    ███    ███   ███    ███   ███    █▀  ███   ███   ███   ███    █▀  ███   ███    ▀███▀▀██ 
+    //     ▄███▄▄▄      ▄███▄▄▄▄██▀   ███    ███  ▄███        ███   ███   ███  ▄███▄▄▄     ███   ███     ███   ▀ 
+    //    ▀▀███▀▀▀     ▀▀███▀▀▀▀▀   ▀███████████ ▀▀███ ████▄  ███   ███   ███ ▀▀███▀▀▀     ███   ███     ███     
+    //      ███        ▀███████████   ███    ███   ███    ███ ███   ███   ███   ███    █▄  ███   ███     ███     
+    //      ███          ███    ███   ███    ███   ███    ███ ███   ███   ███   ███    ███ ███   ███     ███     
+    //      ███          ███    ███   ███    █▀    ████████▀   ▀█   ███   █▀    ██████████  ▀█   █▀     ▄████▀   
+    //                   ███    ███                                                                              
+    std::string fShaderCodeStr = m_calculateShaderCode(m_fragmentPath);
+    const char* fShaderCode = fShaderCodeStr.c_str();
     m_fragment = glCreateShader(GL_FRAGMENT_SHADER);
     glShaderSource(m_fragment, 1, &fShaderCode, NULL);
     glCompileShader(m_fragment);
@@ -133,22 +119,76 @@ void Shader::m_compileShaders() {
         LOG_E(infoLog);
     };
 
-    //    ┓ •┳┓┓┏┓•┳┓┏┓
-    //    ┃ ┓┃┃┃┫ ┓┃┃┃┓
-    //    ┗┛┗┛┗┛┗┛┗┛┗┗┛
-    //                 
+    //       ▄██████▄     ▄████████  ▄██████▄    ▄▄▄▄███▄▄▄▄      ▄████████     ███        ▄████████ ▄██   ▄   
+    //      ███    ███   ███    ███ ███    ███ ▄██▀▀▀███▀▀▀██▄   ███    ███ ▀█████████▄   ███    ███ ███   ██▄ 
+    //      ███    █▀    ███    █▀  ███    ███ ███   ███   ███   ███    █▀     ▀███▀▀██   ███    ███ ███▄▄▄███ 
+    //     ▄███         ▄███▄▄▄     ███    ███ ███   ███   ███  ▄███▄▄▄         ███   ▀  ▄███▄▄▄▄██▀ ▀▀▀▀▀▀███ 
+    //    ▀▀███ ████▄  ▀▀███▀▀▀     ███    ███ ███   ███   ███ ▀▀███▀▀▀         ███     ▀▀███▀▀▀▀▀   ▄██   ███ 
+    //      ███    ███   ███    █▄  ███    ███ ███   ███   ███   ███    █▄      ███     ▀███████████ ███   ███ 
+    //      ███    ███   ███    ███ ███    ███ ███   ███   ███   ███    ███     ███       ███    ███ ███   ███ 
+    //      ████████▀    ██████████  ▀██████▀   ▀█   ███   █▀    ██████████    ▄████▀     ███    ███  ▀█████▀  
+    //                                                                                    ███    ██
+    std::string gShaderCodeStr = m_calculateShaderCode(m_geometryPath);
+    if (!gShaderCodeStr.empty()) {
+        const char* gShaderCode = gShaderCodeStr.c_str();
+        m_geometry = glCreateShader(GL_GEOMETRY_SHADER);
+        glShaderSource(m_geometry, 1, &gShaderCode, NULL);
+        glCompileShader(m_geometry);
+        glGetShaderiv(m_geometry, GL_COMPILE_STATUS, &success);
+        if (!success) {
+            glGetShaderInfoLog(m_geometry, 512, NULL, infoLog);
+            LOG_E("SHADER::GEOMETRY::COMPILATION_FAILED" << m_geometryPath);
+            LOG_E(infoLog);
+        };
+    }
+
+    //     ▄█        ▄█  ███▄▄▄▄      ▄█   ▄█▄  ▄█  ███▄▄▄▄      ▄██████▄  
+    //    ███       ███  ███▀▀▀██▄   ███ ▄███▀ ███  ███▀▀▀██▄   ███    ███ 
+    //    ███       ███▌ ███   ███   ███▐██▀   ███▌ ███   ███   ███    █▀  
+    //    ███       ███▌ ███   ███  ▄█████▀    ███▌ ███   ███  ▄███        
+    //    ███       ███▌ ███   ███ ▀▀█████▄    ███▌ ███   ███ ▀▀███ ████▄  
+    //    ███       ███  ███   ███   ███▐██▄   ███  ███   ███   ███    ███ 
+    //    ███▌    ▄ ███  ███   ███   ███ ▀███▄ ███  ███   ███   ███    ███ 
+    //    █████▄▄██ █▀    ▀█   █▀    ███   ▀█▀ █▀    ▀█   █▀    ████████▀  
+    //    ▀                          ▀                                     
     m_ID = glCreateProgram();
     glAttachShader(m_ID, m_vertex);
     glAttachShader(m_ID, m_fragment);
+    if (m_geometry > 0) {
+        glAttachShader(m_ID, m_geometry);
+    }
     glLinkProgram(m_ID);
     glGetProgramiv(m_ID, GL_LINK_STATUS, &success);
     if (!success) {
         glGetProgramInfoLog(m_ID, 512, NULL, infoLog);
-        LOG_E("SHADER::LINKING_FAILED: " << m_vertexPath << " AND " << m_fragmentPath);
+        LOG_E("SHADER::LINKING_FAILED: " << m_vertexPath << " AND " << m_fragmentPath << (!m_geometryPath.empty() ? (std::string(" AND ") + m_geometryPath) : ""));
         LOG_E(infoLog);
     }
 
     // not used after linking
     glDeleteShader(m_fragment);
     glDeleteShader(m_vertex);
+    glDeleteShader(m_geometry);
+}
+
+std::string Shader::m_calculateShaderCode(const std::string& shaderPath) {
+    if (shaderPath.empty()) {
+        return {};
+    }
+
+    std::ifstream shaderFile;
+    shaderFile.exceptions(std::ifstream::failbit | std::ifstream::badbit);
+
+    try {
+        shaderFile.open(shaderPath);
+        std::stringstream shaderStream;
+        shaderStream << shaderFile.rdbuf();
+        shaderFile.close();
+
+        return shaderStream.str();
+    } catch (const std::ifstream::failure& e) {
+        LOG_E("SHADER::CALCULATE_SHADER_CODE_FAILED: " << shaderPath << " (" << e.what() << ")");
+    }
+
+    return {};
 }

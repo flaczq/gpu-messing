@@ -55,6 +55,7 @@
     <None Include="LICENSE" />
     <None Include="README.md" />
     <None Include="shaders\reflective.frag" />
+    <None Include="shaders\reflective.geom" />
     <None Include="shaders\reflective.vert" />
     <None Include="shaders\skybox.frag" />
     <None Include="shaders\skybox.vert" />

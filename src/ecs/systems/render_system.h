@@ -94,7 +94,7 @@ private:
 	std::unique_ptr<FrameBuffer> m_screenFbo{};
 	std::shared_ptr<Shader> m_renderImmediateShader{};
 	std::shared_ptr<Shader> m_screenTexShader{};
-	unsigned int uboMatrices;
+	unsigned int uboMatrices{};
 
 	void m_registerInQueue(RenderQueueType queueType, const RenderCommand& command);
 	void m_sortQueueByMaterial(std::vector<RenderCommand>& queue) const;

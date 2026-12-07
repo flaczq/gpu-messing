@@ -19,12 +19,19 @@ void Material::addBoolUniform(const std::string& name, bool uniform) {
 	m_boolUniforms.insert_or_assign(name, uniform);
 }
 
+void Material::addFloatUniform(const std::string& name, float uniform) {
+	m_floatUniforms.insert_or_assign(name, uniform);
+}
+
 void Material::apply() {
 	for (const auto& [name, val] : m_vec3Uniforms) {
 		m_shader->setVec3fv(name, val);
 	}
 	for (const auto& [name, val] : m_boolUniforms) {
 		m_shader->setBool(name, val);
+	}
+	for (const auto& [name, val] : m_floatUniforms) {
+		m_shader->setFloat(name, val);
 	}
 	// TODO: other types
 }

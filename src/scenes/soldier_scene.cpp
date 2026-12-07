@@ -127,6 +127,7 @@ bool SoldierScene::init(Registry& registry) {
     // --- reflective box
     auto reflectiveBox = MeshGenerator::createCuboid(5.0f, 5.0f, 5.0f, skyboxTexture);
     auto reflectiveBoxM = std::make_unique<Mesh>(std::move(reflectiveBox));
+    //reflectiveBoxM->setDrawType(GL_POINTS);
     reflectiveBoxM->setTextureType(GL_TEXTURE_CUBE_MAP);
     auto reflectiveBoxMM = std::make_shared<Model>("reflective_box_model", std::move(reflectiveBoxM));
     ResourceManager::getInstance().addModel(std::move(reflectiveBoxMM));

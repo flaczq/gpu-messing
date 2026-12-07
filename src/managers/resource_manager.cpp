@@ -40,14 +40,14 @@ void ResourceManager::loadModel(const std::string& name, const std::string& path
 	LOG("Loaded Model: " << name << " from path: " << path);
 }
 
-void ResourceManager::loadShader(const std::string& name, const char* vertPath, const char* fragPath) {
+void ResourceManager::loadShader(const std::string& name, const char* vertPath, const char* fragPath, const char* geomPath) {
 	if (m_shaders.find(name) != m_shaders.end()) {
 		LOG("Already loaded shader: " << name);
 		return;
 	}
 
-	m_shaders[name] = std::make_shared<Shader>(vertPath, fragPath);
-	LOG("Loaded Shader: " << name << " (ID: " << m_shaders[name]->getID() << ") from path: " << vertPath << " and " << fragPath);
+	m_shaders[name] = std::make_shared<Shader>(vertPath, fragPath, geomPath);
+	LOG("Loaded Shader: " << name << " (ID: " << m_shaders[name]->getID() << ") from path: " << vertPath << " and " << fragPath << (geomPath != nullptr ? (std::string(" and ") + geomPath) : ""));
 }
 
 void ResourceManager::loadMaterial(const std::string& name, std::shared_ptr<Shader> shader) {
