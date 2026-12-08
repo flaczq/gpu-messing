@@ -7,8 +7,8 @@ out vec3 FragPos;
 out vec3 Normal;
 
 out VS_OUT {
-	vec3 Normal;
 	vec3 FragPos;
+	vec3 Normal;
 } vs_out;
 
 layout (std140) uniform Matrices {

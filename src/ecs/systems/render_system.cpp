@@ -562,10 +562,7 @@ void RenderSystem::m_sortQueueByDistance(std::vector<RenderCommand>& queue) cons
 
 void RenderSystem::m_renderSortedQueue(const std::vector<RenderCommand>& queue, const std::string& name, const glm::mat4& projection, const glm::mat4& view) const {
     if (queue.empty()) {
-        //LOG_D("Empty queue for: " << name << " - nothing to render");
         return;
-    } else {
-        //LOG_D("--- " << name);
     }
 
     // UBO draws (once per queue)
@@ -582,31 +579,24 @@ void RenderSystem::m_renderSortedQueue(const std::vector<RenderCommand>& queue, 
     for (auto& cmd : queue) {
         Material* currMaterial = cmd.material;
         if (currMaterial != lastMaterial) {
-            //const std::string& lastMN = (lastMaterial != nullptr) ? lastMaterial->getName() : "NULL";
-            //LOG_D("Switching material from: " << lastMN << " to: " << currMaterial->getName());
             Shader* currShader = currMaterial->getShader();
             if (currShader != lastShader) {
-                //unsigned int lastSI = (lastShader != nullptr) ? lastShader->getID() : 999;
-                //LOG_D("Switching shader from: " << lastSI << " to: " << currShader->getID());
                 currShader->use();
 
                 // draws per-shader (rarely)
-                //currShader->setMat4fv("projection", projection);
-                //currShader->setMat4fv("view", view);
                 currShader->setVec3fv("cameraPos", m_renderContext.cameraPosition);
                 currShader->setVec3fv("viewPos", cmd.position);
                 if (m_renderContext.hasDirLightMovement) {
                     currShader->setVec3fv("lightDir", m_renderContext.dirLightMovementDirection);
                     currShader->setVec3fv("lightColor", m_renderContext.dirLightMovementColor);
                 }
-                //LOG_D("per-shader draws with shader: " << currShader->getID());
+                currShader->setFloat("time", (float)glfwGetTime());
 
                 lastShader = currShader;
             }
 
             // draws per-material (sometimes)
             currMaterial->apply();
-            //LOG_D("per-material draws with shader: " << currShader->getID());
 
             lastMaterial = currMaterial;
         }
@@ -617,8 +607,6 @@ void RenderSystem::m_renderSortedQueue(const std::vector<RenderCommand>& queue, 
         // draws per-entity (always)
         lastShader->setMat4fv("model", cmd.modelMatrix);
         lastShader->setMat3fv("normalMatrix", cmd.normalMatrix);
-        lastShader->setFloat("time", (float)glfwGetTime());
-        //LOG_D("per-entity draws with shader: " << lastShader->getID());
 
         cmd.model->draw(*lastShader);
     }

@@ -5,8 +5,8 @@ struct Material {
 };
 
 in VS_OUT {
-	vec3 Normal;
 	vec3 FragPos;
+	vec3 Normal;
 } fs_in;
 
 out vec4 FragColor;
