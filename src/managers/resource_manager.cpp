@@ -30,13 +30,14 @@ void ResourceManager::addModel(std::shared_ptr<Model> model) {
 	LOG("Added Model: " << name << " with mesh from MeshGenerator");
 }
 
-void ResourceManager::loadModel(const std::string& name, const std::string& path) {
+void ResourceManager::loadModel(const std::string& name, const std::string& path, const std::vector<glm::vec3>& offsets) {
 	if (m_models.find(name) != m_models.end()) {
 		LOG("Already loaded Model: " << name);
 		return;
 	}
 
-	m_models[name] = std::make_shared<Model>(name, path);
+	bool isInstanced = offsets.size() > 1;
+	m_models[name] = std::make_shared<Model>(name, path, isInstanced, offsets);
 	LOG("Loaded Model: " << name << " from path: " << path);
 }
 

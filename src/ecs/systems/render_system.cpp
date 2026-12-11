@@ -123,7 +123,6 @@ bool RenderSystem::init(int screenWidth, int screenHeight) {
     auto skyboxShader = ResourceManager::getInstance().getShader("skybox_shader");
     auto reflectiveBoxShader = ResourceManager::getInstance().getShader("reflective_box_shader");
     
-    unsigned int m_renderImmediateShaderMatricesIndex = glGetUniformBlockIndex(m_renderImmediateShader->getID(), "Matrices");
     unsigned int gizmoShaderMatricesIndex = glGetUniformBlockIndex(gizmoShader->getID(), "Matrices");
     unsigned int lambertShaderMatricesIndex = glGetUniformBlockIndex(lambertShader->getID(), "Matrices");
     unsigned int modelShaderMatricesIndex = glGetUniformBlockIndex(modelShader->getID(), "Matrices");
@@ -131,7 +130,6 @@ bool RenderSystem::init(int screenWidth, int screenHeight) {
     unsigned int skyboxShaderMatricesIndex = glGetUniformBlockIndex(skyboxShader->getID(), "Matrices");
     unsigned int reflectiveBoxMatricesIndex = glGetUniformBlockIndex(reflectiveBoxShader->getID(), "Matrices");
     
-    glUniformBlockBinding(m_renderImmediateShader->getID(), m_renderImmediateShaderMatricesIndex, 0);
     glUniformBlockBinding(gizmoShader->getID(), gizmoShaderMatricesIndex, 0);
     glUniformBlockBinding(lambertShader->getID(), lambertShaderMatricesIndex, 0);
     glUniformBlockBinding(modelShader->getID(), modelShaderMatricesIndex, 0);
@@ -590,6 +588,9 @@ void RenderSystem::m_renderSortedQueue(const std::vector<RenderCommand>& queue, 
                     currShader->setVec3fv("lightDir", m_renderContext.dirLightMovementDirection);
                     currShader->setVec3fv("lightColor", m_renderContext.dirLightMovementColor);
                 }
+                for (unsigned int i{}; i < cmd.model->getInstancedOffsets().size(); i++) {
+                    currShader->setVec3fv("offsets[" + std::to_string(i) + "]", cmd.model->getInstancedOffsets()[i]);
+                }
                 currShader->setFloat("time", (float)glfwGetTime());
 
                 lastShader = currShader;
@@ -641,23 +642,22 @@ void RenderSystem::renderImmediate() {
     glDisable(GL_DEPTH_TEST);
     m_renderImmediateShader->use();
 
-    auto shader = ResourceManager::getInstance().getShader("simple_shader");
-    //shader->use();
-    shader->setMat4fv("view", m_renderContext.cameraView);
-    shader->setMat4fv("projection", m_renderContext.cameraProjection);
+    m_renderImmediateShader->setMat4fv("view", m_renderContext.cameraView);
+    m_renderImmediateShader->setMat4fv("projection", m_renderContext.cameraProjection);
     for (auto& cmd : m_renderImmediateCommands) {
         glm::mat4 model = glm::mat4(1.0f);
         model = glm::translate(model, cmd.center);
         model = glm::scale(model, cmd.size);
-        shader->setMat4fv("model", model);
-        shader->setBool("material.hasDiffuseColor", false);
-        shader->setBool("custom.hasCustomColor", true);
-        shader->setVec3fv("custom.customColor", cmd.color);
+        m_renderImmediateShader->setMat4fv("model", model);
+        m_renderImmediateShader->setBool("material.hasDiffuseColor", false);
+        m_renderImmediateShader->setBool("custom.hasCustomColor", true);
+        m_renderImmediateShader->setVec3fv("custom.customColor", cmd.color);
 
         m_aabbMesh->draw(*m_renderImmediateShader);
     }
 
     glEnable(GL_DEPTH_TEST);
+
     m_renderImmediateCommands.clear();
 }
 

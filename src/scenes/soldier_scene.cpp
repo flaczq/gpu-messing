@@ -42,7 +42,16 @@ bool SoldierScene::init(Registry& registry) {
     ResourceManager::getInstance().loadModel("gizmo_model", "../assets/models/Gizmo.fbx");
     ResourceManager::getInstance().loadModel("player_model", "../assets/models/RiggedFpsArms.fbx");
     ResourceManager::getInstance().loadModel("soldier_model", "../assets/models/Soldier.glb");
-    //ResourceManager::getInstance().loadModel("flamethrower_model", "../assets/models/flamethrower.glb");
+    glm::vec3 offset = glm::vec3(8.0f, 5.0f, 5.0f);
+    std::vector<glm::vec3> offsets{};
+    for (unsigned int x = 0; x < 3; x++) {
+        for (unsigned int y = 0; y < 3; y++) {
+            for (unsigned int z = 0; z < 3; z++) {
+                offsets.emplace_back(glm::vec3(offset.x * x, offset.y * y, offset.z * z));
+            }
+        }
+    }
+    ResourceManager::getInstance().loadModel("flamethrower_model", "../assets/models/flamethrower.glb", offsets);
     // SHADERS
     auto simpleShader = ResourceManager::getInstance().getShader("simple_shader");
     auto gizmoShader = ResourceManager::getInstance().getShader("gizmo_shader");
@@ -248,7 +257,7 @@ bool SoldierScene::init(Registry& registry) {
         }
     }
     // --- flamethrower
-    /*auto flamethrowerModel = ResourceManager::getInstance().getModel("flamethrower_model");
+    auto flamethrowerModel = ResourceManager::getInstance().getModel("flamethrower_model");
     auto flamethrowerMaterial = ResourceManager::getInstance().getMaterial("flamethrower_material");
     if (flamethrowerModel && flamethrowerMaterial) {
         Entity flamethrowerE = registry.createEntity();
@@ -256,7 +265,7 @@ bool SoldierScene::init(Registry& registry) {
         registry.addComponent<TransformComponent>(flamethrowerE, glm::vec3(5.0f, 0.0f, 22.0f));
         registry.addComponent<PhysicsComponent>(flamethrowerE, flamethrowerModel->getAABBMin(), flamethrowerModel->getAABBMax());
         registry.addComponent<RenderComponent>(flamethrowerE, flamethrowerModel, flamethrowerMaterial);
-    }*/
+    }
     // --- skybox
     auto skyboxModel = ResourceManager::getInstance().getModel("skybox_model");
     auto skyboxMaterial = ResourceManager::getInstance().getMaterial("skybox_material");

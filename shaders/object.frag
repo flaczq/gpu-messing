@@ -43,11 +43,11 @@ struct SpotLight {
 	float quadratic;
 };
 
-out vec4 FragColor;
-
 in vec3 FragPos;
 in vec3 Normal;
 in vec2 TexCoords;
+
+out vec4 FragColor;
 
 uniform bool spotlightOn;
 uniform vec3 viewPos;

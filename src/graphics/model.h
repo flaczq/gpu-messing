@@ -16,13 +16,14 @@ class Mesh;
 
 class Model {
 public:
-	Model(const std::string& name, const std::string& path);
+	Model(const std::string& name, const std::string& path, bool instanced = false, const std::vector<glm::vec3>& instancedOffsets = {});
 	Model(const std::string& name, std::unique_ptr<Mesh> mesh, glm::vec3 AABBMin = glm::vec3(-0.5f), glm::vec3 AABBMax = glm::vec3(0.5f));
 	~Model();
 
 	const std::string& getName() const { return m_name; }
 	glm::vec3 getAABBMin() const { return m_AABBMin; }
 	glm::vec3 getAABBMax() const { return m_AABBMax; }
+	std::vector<glm::vec3> getInstancedOffsets() const { return m_instancedOffsets; }
 
 	void draw(const Shader& shader);
 
@@ -32,6 +33,8 @@ private:
 	std::vector<std::unique_ptr<Mesh>> m_meshes{};
 	glm::vec3 m_AABBMin{};
 	glm::vec3 m_AABBMax{};
+	bool m_instanced{};
+	std::vector<glm::vec3> m_instancedOffsets{};
 
 	void m_loadModel(const std::string& path);
 	void m_processNode(const aiNode* node, const aiScene* scene);

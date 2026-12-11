@@ -17,6 +17,7 @@ public:
 	void setBool(const std::string& name, bool value) const;
 	void setInt(const std::string& name, int value) const;
 	void setFloat(const std::string& name, float value) const;
+	void setVec2fv(const std::string& name, const glm::vec2& value) const;
 	void setVec3fv(const std::string& name, const glm::vec3& value) const;
 	void setVec4fv(const std::string& name, const glm::vec4& value) const;
 	void setMat3fv(const std::string& name, const glm::mat3& value) const;

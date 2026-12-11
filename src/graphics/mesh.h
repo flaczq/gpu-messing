@@ -25,6 +25,7 @@ public:
 	void setTextureType(GLenum textureType) { m_textureType = textureType; };
 
 	void draw(const Shader &shader);
+	void drawInstanced(const Shader &shader, int instancesNo);
 
 private:
 	unsigned int m_VAO{}, m_VBO{}, m_EBO{};
@@ -38,4 +39,5 @@ private:
 	GLenum m_textureType{};
 
 	void m_setupMesh();
+	void m_beforeDraw(const Shader& shader);
 };

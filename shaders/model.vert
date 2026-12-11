@@ -14,9 +14,13 @@ layout (std140) uniform Matrices {
 };
 uniform mat4 model;
 uniform mat3 normalMatrix;
+// FIXME: hardcoded
+uniform vec3 offsets[27];
 
 void main() {
-	FragPos = vec3(model * vec4(aPos, 1.0f));
+	// vec3(0.0) if not instanced
+	vec3 offset = offsets[gl_InstanceID];
+	FragPos = vec3(model * vec4(aPos + offset, 1.0));
 	// scale fix
 	Normal = normalMatrix * aNormal;
 	//Normal = transpose(inverse(mat3(model))) * aNormal;

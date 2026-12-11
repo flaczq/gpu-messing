@@ -24,7 +24,7 @@ public:
 
 	// add model with mesh from MeshGenerator
 	void addModel(std::shared_ptr<Model> model);
-	void loadModel(const std::string& name, const std::string& path);
+	void loadModel(const std::string& name, const std::string& path, const std::vector<glm::vec3>& offsets = {});
 	void loadShader(const std::string& name, const char* vertPath, const char* fragPath, const char* geomPath = nullptr);
 	void loadMaterial(const std::string& name, std::shared_ptr<Shader> shader);
 	void loadCubeMapTexture(const std::string& name, const std::vector<std::string>& cubeMapPaths);

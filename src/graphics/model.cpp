@@ -17,8 +17,10 @@
 #include <utility>
 #include <vector>
 
-Model::Model(const std::string& name, const std::string& path)
+Model::Model(const std::string& name, const std::string& path, bool instanced, const std::vector<glm::vec3>& instancedOffsets)
 	: m_name(name),
+	  m_instanced(instanced),
+	  m_instancedOffsets(instancedOffsets),
 	  m_AABBMin(std::numeric_limits<float>::max()),
 	  m_AABBMax(std::numeric_limits<float>::lowest())
 {
@@ -37,7 +39,11 @@ Model::~Model() = default;
 
 void Model::draw(const Shader& shader) {
 	for (unsigned int i{}; i < m_meshes.size(); i++) {
-		m_meshes[i]->draw(shader);
+		if (m_instanced) {
+			m_meshes[i]->drawInstanced(shader, m_instancedOffsets.size());
+		} else {
+			m_meshes[i]->draw(shader);
+		}
 	}
 }
 

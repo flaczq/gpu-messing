@@ -72,25 +72,7 @@ Mesh::~Mesh() {
 }
 
 void Mesh::draw(const Shader& shader) {
-    for (unsigned int i{}; i < m_textures.size(); i++) {
-        glActiveTexture(GL_TEXTURE0 + i);
-        std::string typeName = m_textures[i]->type;
-        // FIXME more than one of each material type
-        shader.setInt("material." + typeName, i);
-        glBindTexture(m_textureType, m_textures[i]->id);
-    }
-
-    // state reset
-    glActiveTexture(GL_TEXTURE0);
-    if (m_textures.empty()) {
-        // reset binded texture to prevent using one from earlier entity
-        glBindTexture(m_textureType, 0);
-    }
-
-    if (m_hasDiffuseColor) {
-        shader.setBool("material.hasDiffuseColor", true);
-        shader.setVec3fv("material.diffuseColor", m_diffuseColor);
-    }
+    m_beforeDraw(shader);
 
     //    ████████▄     ▄████████    ▄████████  ▄█     █▄   ▄█  ███▄▄▄▄      ▄██████▄  
     //    ███   ▀███   ███    ███   ███    ███ ███     ███ ███  ███▀▀▀██▄   ███    ███ 
@@ -104,8 +86,15 @@ void Mesh::draw(const Shader& shader) {
     glBindVertexArray(m_VAO);
     // what to render, number of elements, type, offset
     glDrawElements(m_drawType, static_cast<unsigned int>(m_indices.size()), GL_UNSIGNED_INT, 0);
-
     // unbind <=> clean up
+    glBindVertexArray(0);
+}
+
+void Mesh::drawInstanced(const Shader& shader, int instancesNo) {
+    m_beforeDraw(shader);
+
+    glBindVertexArray(m_VAO);
+    glDrawElementsInstanced(m_drawType, static_cast<unsigned int>(m_indices.size()), GL_UNSIGNED_INT, 0, instancesNo);
     glBindVertexArray(0);
 }
 
@@ -175,4 +164,26 @@ void Mesh::m_setupMesh() {
 
     // unbind <=> clean up
     glBindVertexArray(0);
+}
+
+void Mesh::m_beforeDraw(const Shader& shader) {
+    for (unsigned int i{}; i < m_textures.size(); i++) {
+        glActiveTexture(GL_TEXTURE0 + i);
+        std::string typeName = m_textures[i]->type;
+        // FIXME more than one of each material type
+        shader.setInt("material." + typeName, i);
+        glBindTexture(m_textureType, m_textures[i]->id);
+    }
+
+    // state reset
+    glActiveTexture(GL_TEXTURE0);
+    if (m_textures.empty()) {
+        // reset binded texture to prevent using one from earlier entity
+        glBindTexture(m_textureType, 0);
+    }
+
+    if (m_hasDiffuseColor) {
+        shader.setBool("material.hasDiffuseColor", true);
+        shader.setVec3fv("material.diffuseColor", m_diffuseColor);
+    }
 }

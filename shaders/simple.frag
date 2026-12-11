@@ -9,9 +9,9 @@ struct Material {
     vec3 diffuseColor;
 };
 
-out vec4 FragColor;
-
 in vec3 FragPos;
+
+out vec4 FragColor;
 
 uniform CustomMaterial custom;
 uniform Material material;
